@@ -24,12 +24,12 @@ The Ortino Rebound Dual is a specialist knee brace for ligament injuries. A poly
 > This is an Ortino Plus specialist product. It must be used under the supervision of a specialist physician and fitted and adjusted by an orthotist.
 
 ## Key Features
-- **Height adjustment** — Fits different leg lengths.
-- **Precise range-of-motion setting** — Accurate control of the knee rotation angle.
-- **Polycentric hinge** — Mimics the natural movement of the knee joint.
-- **Light, comfortable and flexible** — Suitable for daily activities.
-- **High strength** — Robust frame for demanding use.
-- **Breathable polyurethane foam** — Comfort against the skin.
+- **Height adjustment:** Fits different leg lengths.
+- **Precise range-of-motion setting:** Accurate control of the knee rotation angle.
+- **Polycentric hinge:** Mimics the natural movement of the knee joint.
+- **Light, comfortable and flexible:** Suitable for daily activities.
+- **High strength:** Robust frame for demanding use.
+- **Breathable polyurethane foam:** Comfort against the skin.
 
 ## Indications
 - Cruciate and collateral ligament injuries (ACL, PCL, MCL, LCL)
@@ -39,8 +39,8 @@ The Ortino Rebound Dual is a specialist knee brace for ligament injuries. A poly
 - Prevention of sports injuries
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

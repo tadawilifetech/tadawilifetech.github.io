@@ -19,14 +19,14 @@ sizeLabel: "Size"
 faq: [{"q":"How is it different from the 4-spring support?","a":"It offers gentle compression and warmth without springs or straps, while the 4-spring model gives stronger lateral support."}]
 ---
 
-The Ortino spring-free neoprene knee support has a light, ergonomic design — ideal for anyone looking for comfort, gentle support and warmth for the knee joint without restricting movement.
+The Ortino spring-free neoprene knee support has a light, ergonomic design, ideal for anyone looking for comfort, gentle support and warmth for the knee joint without restricting movement.
 
 ## Key Features
-- **Quality, durable neoprene** — Comfortable and long-lasting.
-- **Soft terry lining** — Extra comfort and warmth.
-- **Light and flexible, no springs** — Unrestricted movement.
-- **No Velcro straps** — Quick and easy to slip on.
-- **Free size** — Suitable for all adults; comfortable for long wear.
+- **Quality, durable neoprene:** Comfortable and long-lasting.
+- **Soft terry lining:** Extra comfort and warmth.
+- **Light and flexible, no springs:** Unrestricted movement.
+- **No Velcro straps:** Quick and easy to slip on.
+- **Free size:** Suitable for all adults; comfortable for long wear.
 
 ## Indications
 - Reducing mild knee pain and fatigue
@@ -36,8 +36,8 @@ The Ortino spring-free neoprene knee support has a light, ergonomic design — i
 - Older adults and people sensitive to pressure
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

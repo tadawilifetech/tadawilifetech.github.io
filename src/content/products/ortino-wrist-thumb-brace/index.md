@@ -16,17 +16,17 @@ gallery: ["/uploads/orthopedic/ortino-wrist-thumb-brace-2.webp","/uploads/orthop
 downloads: []
 sizes: []
 sizeLabel: "Size"
-faq: [{"q":"Can it be used on either hand?","a":"Yes, it is designed for both right and left hands."},{"q":"How tight should it be?","a":"Firm but comfortable — loosen or remove it if you feel numbness or severe pain."}]
+faq: [{"q":"Can it be used on either hand?","a":"Yes, it is designed for both right and left hands."},{"q":"How tight should it be?","a":"Firm but comfortable. Loosen or remove it if you feel numbness or severe pain."}]
 ---
 
 The Ortino wrist–thumb brace reduces pain and inflammation and stabilises the wrist and thumb joints in conditions such as tendinitis, arthritis, carpal tunnel syndrome and movement injuries. It also helps prevent injury during daily, work and sports activities and supports recovery after surgery.
 
 ## Key Features
-- **Two strong aluminium splints** — One supports the wrist, one stabilises the thumb.
-- **Effective thumb stabilisation** — Controls painful thumb movement.
-- **Light and comfortable** — Suitable for extended wear.
-- **Right or left hand** — Flexible design fits either hand.
-- **Daily and therapeutic use** — Supports work and recovery.
+- **Two strong aluminium splints:** One supports the wrist, one stabilises the thumb.
+- **Effective thumb stabilisation:** Controls painful thumb movement.
+- **Light and comfortable:** Suitable for extended wear.
+- **Right or left hand:** Flexible design fits either hand.
+- **Daily and therapeutic use:** Supports work and recovery.
 
 ## Indications
 - Reducing wrist and thumb pain and inflammation
@@ -37,8 +37,8 @@ The Ortino wrist–thumb brace reduces pain and inflammation and stabilises the 
 - Stabilising the wrist and thumb after injury or surgery
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

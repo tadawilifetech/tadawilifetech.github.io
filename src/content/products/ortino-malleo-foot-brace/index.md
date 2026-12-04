@@ -22,11 +22,11 @@ faq: [{"q":"Is it suitable for daily use and sport?","a":"Yes. Its slim profile 
 The Ortino Malleo ankle brace combines a professional design with Quick Fit technology for comfort, strength and durability. The mechanism prevents straps from loosening and makes the brace easy to use.
 
 ## Key Features
-- **Quick Fit pulley system** — Fast, comfortable adjustment.
-- **Two aluminium stays** — Extra stability and support.
-- **Breathable polyurethane foam** — Reduces sweating.
-- **Slim, low-profile design** — Fits inside your shoe.
-- **Premium materials** — Built to last.
+- **Quick Fit pulley system:** Fast, comfortable adjustment.
+- **Two aluminium stays:** Extra stability and support.
+- **Breathable polyurethane foam:** Reduces sweating.
+- **Slim, low-profile design:** Fits inside your shoe.
+- **Premium materials:** Built to last.
 
 ## Indications
 - Ankle injuries and sprains
@@ -35,8 +35,8 @@ The Ortino Malleo ankle brace combines a professional design with Quick Fit tech
 - Everyday activities
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

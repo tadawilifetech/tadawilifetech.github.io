@@ -22,11 +22,11 @@ faq: [{"q":"Is the pulley cord durable?","a":"Yes. The pulley and cord are desig
 The kneecap (patella) is a small bone at the front of the knee that can become painful or unstable due to injury or tendon weakness. The Ortino patella brace uses a pulley system to provide stability and support, preventing unwanted movement and reducing discomfort.
 
 ## Key Features
-- **Quick Fit pulley system** — Precise, even pressure.
-- **Fast Fit fastening** — Quick to put on and remove.
-- **Breathable, quality materials** — Comfortable during activity.
-- **Wearable under trousers** — Slim and discreet.
-- **Light and comfortable** — Suitable for sport and daily life.
+- **Quick Fit pulley system:** Precise, even pressure.
+- **Fast Fit fastening:** Quick to put on and remove.
+- **Breathable, quality materials:** Comfortable during activity.
+- **Wearable under trousers:** Slim and discreet.
+- **Light and comfortable:** Suitable for sport and daily life.
 
 ## Indications
 - Patellar tendinitis (jumper’s knee)
@@ -34,8 +34,8 @@ The kneecap (patella) is a small bone at the front of the knee that can become p
 - Sports activities
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

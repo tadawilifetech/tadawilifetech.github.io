@@ -78,7 +78,7 @@ export async function GET(context: APIContext) {
 	});
 
 	return rss({
-		title: `${siteConfig.title} — Products`,
+		title: `${siteConfig.title} | Products`,
 		description: "Sleep health products, CPAP machines, accessories and diagnostics by Tadawi Life Tech",
 		site,
 		items,

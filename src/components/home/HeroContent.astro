@@ -63,11 +63,11 @@ const TitleTag = isOverlay ? "p" : "h2";
     .hero-title {
         font-weight: 800;
         line-height: 1.15;
-        font-size: clamp(2rem, 3.6vw, 3.4rem);
+        font-size: clamp(1.75rem, 2.7vw, 2.6rem);
         letter-spacing: -0.02em;
         text-shadow: 0 4px 30px rgb(0 0 30 / 0.35);
     }
-    .hero-content--overlay .hero-title { font-size: clamp(2rem, min(3.4vw, 6.2vh), 3.4rem); }
+    .hero-content--overlay .hero-title { font-size: clamp(1.75rem, min(2.7vw, 5.2vh), 2.6rem); }
     @media (max-height: 860px) {
         .hero-content--overlay .hero-sub { margin-top: 0.9rem; }
         .hero-content--overlay .hero-actions { margin-top: 1.4rem; }
@@ -75,7 +75,7 @@ const TitleTag = isOverlay ? "p" : "h2";
     @media (max-height: 720px) {
         .hero-content--overlay .hero-sub { display: none; }
     }
-    .hero-content--card .hero-title { font-size: clamp(1.8rem, 8vw, 2.4rem); }
+    .hero-content--card .hero-title { font-size: clamp(1.55rem, 6.6vw, 2rem); }
     .hero-line { display: block; overflow: hidden; padding-bottom: 0.08em; }
     .hero-line > span {
         display: inline-block;
@@ -91,7 +91,7 @@ const TitleTag = isOverlay ? "p" : "h2";
     }
     .hero-sub {
         margin-top: 1.25rem;
-        font-size: clamp(1rem, 1.2vw, 1.12rem);
+        font-size: clamp(0.95rem, 1.05vw, 1.05rem);
         line-height: 1.7;
         color: rgb(255 255 255 / 0.78);
         max-width: 28rem;

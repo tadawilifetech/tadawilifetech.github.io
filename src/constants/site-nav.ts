@@ -210,6 +210,8 @@ export function groupedNav(): Array<
 		| { group: NonNullable<SiteNavItem["group"]>; items: SiteNavItem[] }
 	> = [];
 	for (const item of SITE_NAV) {
+		// No "Home" in the top bar: the logo beside it already leads home
+		if (item.key === "home") continue;
 		const last = out[out.length - 1];
 		if (item.group && last && "items" in last && last.group === item.group) {
 			last.items.push(item);

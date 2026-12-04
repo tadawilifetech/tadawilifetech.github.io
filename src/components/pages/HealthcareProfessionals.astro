@@ -26,7 +26,7 @@ const c = {
 		submit: "Submit Referral",
 		thanksTitle: "Thank You", thanks: ["Your referral has been submitted successfully.", "The Tadawi Life Tech team will contact the patient directly regarding the requested product or service."],
 		portalTitle: "Patient Data Portal", portal: "Access patients’ therapy data securely through the device cloud portal.", portalCta: "Open Patient Data Portal",
-		labels: { required: "This field is required.", sending: "Sending…", whatsappHint: "Your referral is sent to our WhatsApp and email for documentation.", email: "Also send by email", again: "Submit another referral" },
+		labels: { required: "This field is required.", again: "Submit another referral" },
 	},
 	ar: {
 		title: "مقدمو الرعاية الصحية", lead: "أحِل المرضى إلكترونياً وادخل إلى بوابة بيانات المرضى.",
@@ -37,7 +37,7 @@ const c = {
 		submit: "إرسال الإحالة",
 		thanksTitle: "شكراً لك", thanks: ["تم إرسال الإحالة بنجاح.", "سيتواصل فريق تداوي لايف تك مع المريض مباشرة بخصوص المنتج أو الخدمة المطلوبة."],
 		portalTitle: "بوابة بيانات المرضى", portal: "اطّلع على بيانات علاج المرضى بأمان عبر بوابة سحابة الأجهزة.", portalCta: "افتح بوابة بيانات المرضى",
-		labels: { required: "هذا الحقل مطلوب.", sending: "جارٍ الإرسال…", whatsappHint: "تُرسل الإحالة إلى واتساب والبريد الإلكتروني لدينا للتوثيق.", email: "أرسل أيضاً بالبريد الإلكتروني", again: "إرسال إحالة أخرى" },
+		labels: { required: "هذا الحقل مطلوب.", again: "إرسال إحالة أخرى" },
 	},
 	fa: {
 		title: "متخصصان سلامت", lead: "بیماران را آنلاین ارجاع دهید و به پورتال داده بیماران دسترسی داشته باشید.",
@@ -48,7 +48,7 @@ const c = {
 		submit: "ثبت ارجاع",
 		thanksTitle: "سپاسگزاریم", thanks: ["ارجاع شما با موفقیت ثبت شد.", "تیم تداوی لایف تک درباره محصول یا خدمت درخواستی مستقیماً با بیمار تماس خواهد گرفت."],
 		portalTitle: "پورتال داده بیماران", portal: "از طریق پورتال ابری دستگاه، به‌صورت امن به داده‌های درمانی بیماران دسترسی داشته باشید.", portalCta: "ورود به پورتال داده بیماران",
-		labels: { required: "این فیلد الزامی است.", sending: "در حال ارسال…", whatsappHint: "ارجاع شما برای مستندسازی به واتساپ و ایمیل ما ارسال می‌شود.", email: "ارسال با ایمیل", again: "ثبت ارجاع دیگر" },
+		labels: { required: "این فیلد الزامی است.", again: "ثبت ارجاع دیگر" },
 	},
 }[locale];
 
@@ -58,8 +58,8 @@ const sections = [
 		{ name: "clinic", label: c.clinic, type: "text" as const },
 	] },
 	{ title: c.patient, fields: [
-		{ name: "patientName", label: c.patientName, type: "text" as const, required: true },
-		{ name: "patientMobile", label: c.patientMobile, type: "tel" as const, required: true, placeholder: "+968" },
+		{ name: "patient_name", label: c.patientName, type: "text" as const, required: true },
+		{ name: "patient_mobile", label: c.patientMobile, type: "tel" as const, required: true, placeholder: "+968" },
 	] },
 	{ title: c.requested, fields: [
 		{ name: "services", label: c.items, type: "checkboxes" as const, options: services, required: true },
@@ -78,9 +78,8 @@ const sections = [
         </div>
         <SmartForm
             client:visible
-            formType="referral"
+            route="referrals"
             locale={locale}
-            heading={c.referralTitle}
             sections={sections}
             submitLabel={c.submit}
             thankYou={{ title: c.thanksTitle, lines: c.thanks }}

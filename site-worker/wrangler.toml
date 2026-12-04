@@ -1,0 +1,27 @@
+# The backend of tadawilifetech.com: the contact form, product requests (the cart), patient referrals and
+# device registrations, and the admin inbox that reads them (public/admin/inbox.html). Each new item is
+# announced in Telegram once a bot is set in the inbox settings.
+# Deploy from this folder: npx wrangler deploy
+# Change the tables:       npx wrangler d1 execute tadawi-site --remote --file schema.sql
+# Try it locally:          npx wrangler d1 execute tadawi-site --local --file schema.sql && npx wrangler dev
+name = "tadawi-site"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+# Sites allowed to call this Worker from a browser (comma-separated origins). The first is the site itself:
+# Telegram notifications link to its inbox.
+ALLOWED_ORIGINS = "https://tadawilifetech.com,https://www.tadawilifetech.com,https://tadawilifetech.github.io"
+# People who can push to this GitHub repository can read the inbox.
+GITHUB_REPO = "tadawilifetech/tadawilifetech.github.io"
+# Most messages, product requests, referrals or registrations one network may send per hour (each counted on its own).
+MAX_PER_HOUR = "5"
+
+# The security check on the forms is the site's own (GET /captcha, see passedCaptcha in src/index.js): no
+# key to set, the Worker makes its signing key itself. The Telegram bot token is set in the inbox settings
+# and kept in the database, so there are no secrets to put here either.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tadawi-site"
+database_id = "8adc5a4e-50cf-40b4-9531-b31591dc8cd6"

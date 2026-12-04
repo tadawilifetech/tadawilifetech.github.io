@@ -45,14 +45,6 @@ const t = {
 			{ icon: "material-symbols:air-rounded", title: "Start therapy", text: "CPAP, BiPAP, oral appliances or positional therapy.", href: "/understanding-cpap-therapy/" },
 			{ icon: "material-symbols:support-agent-rounded", title: "Ongoing support", text: "Training videos, device registration and follow-up.", href: "/training-resources/" },
 		],
-		academyEyebrow: "Sleep Therapy Academy",
-		academyTitle: "Learn with confidence",
-		academy: [
-			{ icon: "material-symbols:school-outline-rounded", title: "Sleep Therapy Academy", text: "Education, guidance & patient support for CPAP and BiPAP users.", href: "/sleep-therapy-academy/" },
-			{ icon: "material-symbols:description-outline-rounded", title: "Read your sleep study", text: "AHI, ODI, SpO₂ and other report terms explained simply.", href: "/understanding-cpap-therapy/#sleep-study-reports" },
-			{ icon: "material-symbols:smart-display-outline-rounded", title: "Training videos", text: "Install and clean your Aeonmed or Heyer device step by step.", href: "/training-resources/" },
-		],
-		learnMore: "Learn more",
 		brands: "Trusted brands",
 	},
 	ar: {
@@ -79,14 +71,6 @@ const t = {
 			{ icon: "material-symbols:air-rounded", title: "بدء العلاج", text: "CPAP أو BiPAP أو أجهزة الفم أو العلاج الوضعي.", href: "/understanding-cpap-therapy/" },
 			{ icon: "material-symbols:support-agent-rounded", title: "دعم مستمر", text: "فيديوهات تدريبية وتسجيل الأجهزة والمتابعة.", href: "/training-resources/" },
 		],
-		academyEyebrow: "أكاديمية علاج النوم",
-		academyTitle: "تعلّم بثقة",
-		academy: [
-			{ icon: "material-symbols:school-outline-rounded", title: "أكاديمية علاج النوم", text: "تثقيف وإرشاد ودعم لمستخدمي CPAP و BiPAP.", href: "/sleep-therapy-academy/" },
-			{ icon: "material-symbols:description-outline-rounded", title: "افهم تقرير دراسة النوم", text: "شرح مبسّط لمؤشرات AHI و ODI و SpO₂.", href: "/understanding-cpap-therapy/#sleep-study-reports" },
-			{ icon: "material-symbols:smart-display-outline-rounded", title: "فيديوهات تدريبية", text: "تركيب وتنظيف جهاز Aeonmed أو Heyer خطوة بخطوة.", href: "/training-resources/" },
-		],
-		learnMore: "اعرف المزيد",
 		brands: "علامات تجارية موثوقة",
 	},
 	fa: {
@@ -113,14 +97,6 @@ const t = {
 			{ icon: "material-symbols:air-rounded", title: "شروع درمان", text: "CPAP، BiPAP، ابزار دهانی یا درمان وضعیتی.", href: "/understanding-cpap-therapy/" },
 			{ icon: "material-symbols:support-agent-rounded", title: "پشتیبانی مستمر", text: "ویدیوهای آموزشی، ثبت دستگاه و پیگیری.", href: "/training-resources/" },
 		],
-		academyEyebrow: "آکادمی درمان خواب",
-		academyTitle: "با اطمینان یاد بگیرید",
-		academy: [
-			{ icon: "material-symbols:school-outline-rounded", title: "آکادمی درمان خواب", text: "آموزش، راهنمایی و پشتیبانی برای کاربران CPAP و BiPAP.", href: "/sleep-therapy-academy/" },
-			{ icon: "material-symbols:description-outline-rounded", title: "گزارش تست خواب", text: "توضیح ساده شاخص‌های AHI، ODI و SpO₂.", href: "/understanding-cpap-therapy/#sleep-study-reports" },
-			{ icon: "material-symbols:smart-display-outline-rounded", title: "ویدیوهای آموزشی", text: "نصب و تمیز کردن دستگاه Aeonmed یا Heyer گام‌به‌گام.", href: "/training-resources/" },
-		],
-		learnMore: "بیشتر بدانید",
 		brands: "برندهای معتبر",
 	},
 }[locale];
@@ -164,7 +140,7 @@ const card = (entry: CollectionEntry<"products">, i: number) => ({
 </section>
 
 <!-- Products: two families (Website.md item 11) -->
-<section id="products" class="scroll-mt-24 mb-12" data-showcase>
+<section id="products" class="scroll-mt-24 mb-10" data-showcase>
     <div class="mb-6 px-1" data-reveal>
         <p class="section-eyebrow">{t.productsEyebrow}</p>
         <h2 class="section-title mt-2">{t.productsTitle}</h2>
@@ -176,17 +152,17 @@ const card = (entry: CollectionEntry<"products">, i: number) => ({
             const count = g === "sleep" ? sleep.length : ortho.length;
             return (
                 <button type="button" role="tab" data-group-tab={g} aria-selected={i === 0 ? "true" : "false"}
-                        class="group-tab group relative overflow-hidden rounded-[var(--radius-large)] text-start p-5 md:p-6 min-h-[9.5rem] flex items-center gap-4"
+                        class="group-tab group relative overflow-hidden rounded-[var(--radius-large)] text-start p-5 md:p-6 min-h-[8rem] flex items-center gap-4"
                         data-reveal="scale" data-reveal-delay={String(i * 90)}>
                     <span class="group-tab-bg" aria-hidden="true"></span>
                     <span class="relative z-10 flex-1 min-w-0">
                         <span class="flex items-center gap-2 text-xs font-bold opacity-80 mb-1.5">
                             <Icon name={PRODUCT_GROUPS[g].icon} class="text-base" /> {count} {t.items}
                         </span>
-                        <span class="block text-xl md:text-2xl font-extrabold leading-tight">{PRODUCT_GROUPS[g].label[locale]}</span>
+                        <span class="block text-lg md:text-xl font-extrabold leading-tight">{PRODUCT_GROUPS[g].label[locale]}</span>
                         <span class="block text-sm opacity-80 mt-1.5 leading-snug">{PRODUCT_GROUPS[g].tagline[locale]}</span>
                     </span>
-                    <img src={url(groupImages[g])} alt="" class="group-tab-img relative z-10 w-24 h-24 md:w-32 md:h-32 object-cover shrink-0" loading="lazy" />
+                    <img src={url(groupImages[g])} alt="" class="group-tab-img relative z-10 w-20 h-20 md:w-28 md:h-28 object-cover shrink-0" loading="lazy" />
                 </button>
             );
         })}
@@ -198,7 +174,7 @@ const card = (entry: CollectionEntry<"products">, i: number) => ({
             <button type="button" class="chip is-active" data-chip="">{t.all}</button>
             {sleepCategories.map((c) => <button type="button" class="chip" data-chip={c}>{c}</button>)}
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
             {sleep.map((entry, i) => {
                 const c = card(entry, i);
                 return (
@@ -224,7 +200,7 @@ const card = (entry: CollectionEntry<"products">, i: number) => ({
                 );
             })}
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
             {ortho.map((entry, i) => {
                 const c = card(entry, i);
                 return (
@@ -266,7 +242,7 @@ const card = (entry: CollectionEntry<"products">, i: number) => ({
 </section>
 
 <!-- Patient journey -->
-<section class="mb-12">
+<section class="mb-10">
     <div class="mb-6 px-1" data-reveal>
         <p class="section-eyebrow">{t.journeyEyebrow}</p>
         <h2 class="section-title mt-2">{t.journeyTitle}</h2>
@@ -279,32 +255,12 @@ const card = (entry: CollectionEntry<"products">, i: number) => ({
                         <span class="icon-badge"><Icon name={s.icon} class="text-2xl" /></span>
                         <span class="journey-num">{String(i + 1).padStart(2, "0")}</span>
                     </span>
-                    <span class="font-extrabold text-90 text-lg">{s.title}</span>
+                    <span class="font-extrabold text-90">{s.title}</span>
                     <span class="text-sm text-50 leading-relaxed">{s.text}</span>
                 </a>
             </li>
         ))}
     </ol>
-</section>
-
-<!-- Academy teaser -->
-<section class="mb-12">
-    <div class="mb-6 px-1" data-reveal>
-        <p class="section-eyebrow">{t.academyEyebrow}</p>
-        <h2 class="section-title mt-2">{t.academyTitle}</h2>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {t.academy.map((a, i) => (
-            <a href={href(a.href)} class="academy-card card-base lift-card group relative overflow-hidden flex flex-col gap-3 p-6" data-reveal data-reveal-delay={String(i * 100)}>
-                <span class="icon-badge"><Icon name={a.icon} class="text-2xl" /></span>
-                <span class="font-extrabold text-90 text-lg">{a.title}</span>
-                <span class="text-sm text-50 leading-relaxed flex-1">{a.text}</span>
-                <span class="inline-flex items-center gap-1 text-sm font-bold text-[var(--primary)] transition group-hover:gap-2">
-                    {t.learnMore} <Icon name="material-symbols:arrow-forward-rounded" class="rtl:rotate-180" />
-                </span>
-            </a>
-        ))}
-    </div>
 </section>
 
 <OurBrandCarousel client:visible className="mb-4" locale={locale} />

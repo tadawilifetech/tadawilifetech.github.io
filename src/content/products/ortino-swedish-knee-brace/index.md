@@ -24,11 +24,11 @@ The Ortino Swedish knee brace is designed to prevent knee hyperextension (back-k
 > This is an Ortino Plus specialist product. It must be used under the supervision of a specialist physician and fitted and adjusted by an orthotist.
 
 ## Key Features
-- **Bilateral hinges with ROM control** — Stable support on both sides of the knee.
-- **Prevents hyperextension** — Stops the knee from bending backwards.
-- **High-quality materials** — Durable and comfortable.
-- **Quality straps** — Easy fastening and pressure adjustment.
-- **Polyurethane padding** — Comfort for long-term use.
+- **Bilateral hinges with ROM control:** Stable support on both sides of the knee.
+- **Prevents hyperextension:** Stops the knee from bending backwards.
+- **High-quality materials:** Durable and comfortable.
+- **Quality straps:** Easy fastening and pressure adjustment.
+- **Polyurethane padding:** Comfort for long-term use.
 
 ## Indications
 - Supporting patients with cerebral palsy
@@ -37,8 +37,8 @@ The Ortino Swedish knee brace is designed to prevent knee hyperextension (back-k
 - Preventing secondary damage to the knee joint
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

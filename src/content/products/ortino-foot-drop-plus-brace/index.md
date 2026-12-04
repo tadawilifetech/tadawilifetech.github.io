@@ -19,14 +19,14 @@ sizeLabel: "Ankle circumference (cm)"
 faq: [{"q":"How is it different from the standard Foot Drop brace?","a":"The Plus model adds a second pulley for finer, stronger and more balanced correction."},{"q":"How long does it last?","a":"With proper care, its quality materials and cord are built for long-term daily use."}]
 ---
 
-The Ortino Foot Drop Plus is an advanced, professional orthosis for foot drop — a condition that can follow injuries and accidents or conditions such as multiple sclerosis and stroke, leaving a person unable to lift the front of the foot. Two pulleys allow finer adjustment and stronger support.
+The Ortino Foot Drop Plus is an advanced, professional orthosis for foot drop, a condition that can follow injuries and accidents or conditions such as multiple sclerosis and stroke, leaving a person unable to lift the front of the foot. Two pulleys allow finer adjustment and stronger support.
 
 ## Key Features
-- **Advanced Quick Fit technology** — Precise and easy adjustment.
-- **Two pulleys** — Independent adjustment for better control.
-- **Home and work use** — Barefoot or attached to a shoe.
-- **High-strength cord** — Holds the weight of the foot securely.
-- **Light, quality materials** — Comfortable for daily wear.
+- **Advanced Quick Fit technology:** Precise and easy adjustment.
+- **Two pulleys:** Independent adjustment for better control.
+- **Home and work use:** Barefoot or attached to a shoe.
+- **High-strength cord:** Holds the weight of the foot securely.
+- **Light, quality materials:** Comfortable for daily wear.
 
 ## Indications
 - Foot drop
@@ -36,8 +36,8 @@ The Ortino Foot Drop Plus is an advanced, professional orthosis for foot drop �
 - Rehabilitation and post-operative periods
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

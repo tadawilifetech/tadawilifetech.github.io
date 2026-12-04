@@ -29,7 +29,7 @@ const callLabel = { en: "Call us", ar: "اتصل بنا", fa: "تماس" }[curre
             <img src={url('/logo-tadawi.svg')} alt="Tadawi Life Tech" class="block h-7 w-auto max-w-[8.5rem] md:h-8" loading="eager" decoding="async" />
         </a>
 
-        <nav class="hidden xl:flex items-center" aria-label="Main">
+        <nav class="hidden xl:flex items-center gap-1.5" aria-label="Main">
             {nav.map((entry) => {
                 if ("items" in entry) {
                     const group = NAV_GROUPS[entry.group];
@@ -112,7 +112,7 @@ const callLabel = { en: "Call us", ar: "اتصل بنا", fa: "تماس" }[curre
     .nav-link {
         white-space: nowrap;
         font-size: 0.93rem;
-        padding-inline: 0.6rem;
+        padding-inline: 0.85rem;
     }
     .nav-link.is-active {
         color: var(--primary);

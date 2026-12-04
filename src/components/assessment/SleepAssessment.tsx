@@ -866,7 +866,7 @@ export default function SleepAssessment({
 				</div>
 			</div>
 
-			{/* Current step only — the next step opens after this one is complete */}
+			{/* Current step only: the next step opens after this one is complete */}
 			<div key={step} className="card-base p-6 md:p-9 assessment-step">
 				<h2 className="text-2xl font-extrabold text-90">
 					{current.title[locale]}

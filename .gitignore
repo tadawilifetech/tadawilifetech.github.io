@@ -9,3 +9,7 @@ build/
 *.swp
 .env
 .env.*
+
+# Cloudflare Worker local state and secrets
+.wrangler/
+.dev.vars

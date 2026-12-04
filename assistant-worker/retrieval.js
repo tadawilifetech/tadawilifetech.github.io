@@ -121,7 +121,7 @@ export function buildContext(kb, query) {
 	const site = kb.site ?? {};
 	lines.push(
 		"## Business",
-		`${site.name} — ${site.address}. Phone/WhatsApp: ${site.phone}. Email: ${site.email}. Hours: ${site.hours}. Instagram: ${(site.instagram ?? []).join(", ")}.`,
+		`${site.name}, ${site.address}. Phone/WhatsApp: ${site.phone}. Email: ${site.email}. Hours: ${site.hours}. Instagram: ${(site.instagram ?? []).join(", ")}.`,
 		"",
 		"## Full product catalog (title | category | price | url)",
 	);
@@ -140,13 +140,13 @@ export function buildContext(kb, query) {
 		let block = "";
 		if (d.kind === "product") {
 			const p = d.ref;
-			block = `### Product: ${p.title} (${p.price || "price on request"}) — ${p.url}\n${p.summary}\n${clip(p.details, 1400)}`;
+			block = `### Product: ${p.title} (${p.price || "price on request"}): ${p.url}\n${p.summary}\n${clip(p.details, 1400)}`;
 			const faq = (p.faq ?? []).slice(0, 3).map((f) => `Q: ${f.q}\nA: ${clip(f.a, 400)}`);
 			if (faq.length) block += `\n${faq.join("\n")}`;
 		} else if (d.kind === "faq") {
-			block = `### FAQ (${d.ref.product} — ${d.ref.url})\nQ: ${d.ref.q}\nA: ${clip(d.ref.a, 600)}`;
+			block = `### FAQ (${d.ref.product}: ${d.ref.url})\nQ: ${d.ref.q}\nA: ${clip(d.ref.a, 600)}`;
 		} else if (d.kind === "article") {
-			block = `### Article: ${d.ref.title} — ${d.ref.url}\n${d.ref.summary}\n${clip(d.ref.details, 2000)}`;
+			block = `### Article: ${d.ref.title}: ${d.ref.url}\n${d.ref.summary}\n${clip(d.ref.details, 2000)}`;
 		} else continue;
 		if (block.length > budget) break;
 		budget -= block.length;

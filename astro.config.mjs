@@ -163,15 +163,15 @@ export default defineConfig({
 				!page.includes("/404"),
 			// Serialise per-page priority and changefreq
 			serialize(item) {
-				// Product pages — high priority, weekly update
+				// Product pages: high priority, weekly update
 				if (item.url.includes("/products/")) {
 					return { ...item, changefreq: "weekly", priority: 0.9, lastmod: new Date().toISOString() };
 				}
-				// Blog posts — medium priority, monthly
+				// Blog posts: medium priority, monthly
 				if (item.url.includes("/posts/")) {
 					return { ...item, changefreq: "monthly", priority: 0.7 };
 				}
-				// Home / listing pages — high priority, daily
+				// Home / listing pages: high priority, daily
 				if (item.url.match(/\/(en\/|ar\/|fa\/)?$/)) {
 					return { ...item, changefreq: "daily", priority: 1.0 };
 				}

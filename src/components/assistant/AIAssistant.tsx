@@ -40,7 +40,7 @@ const text = {
 			"AI answers are for information only and are not medical advice.",
 		found: "Here is what I found on our site:",
 		nothing:
-			"I couldn't find that on our site. Our team can help directly on WhatsApp — tap “Talk to a person” below.",
+			"I couldn't find that on our site. Our team can help directly on WhatsApp. Tap “Talk to a person” below.",
 		error:
 			"Sorry, something went wrong. Please try again or contact us on WhatsApp.",
 		suggestions: [
@@ -65,7 +65,7 @@ const text = {
 		disclaimer: "إجابات الذكاء الاصطناعي للمعلومات فقط ولا تُعد استشارة طبية.",
 		found: "إليك ما وجدته في موقعنا:",
 		nothing:
-			"لم أجد ذلك في موقعنا. يمكن لفريقنا مساعدتك مباشرة عبر واتساب — اضغط «تحدث مع شخص».",
+			"لم أجد ذلك في موقعنا. يمكن لفريقنا مساعدتك مباشرة عبر واتساب. اضغط «تحدث مع شخص».",
 		error: "عذراً، حدث خطأ. حاول مرة أخرى أو تواصل معنا عبر واتساب.",
 		suggestions: [
 			"هل لدي انقطاع النفس أثناء النوم؟",
@@ -90,7 +90,7 @@ const text = {
 			"پاسخ‌های هوش مصنوعی صرفاً اطلاع‌رسانی هستند و توصیه پزشکی محسوب نمی‌شوند.",
 		found: "این موارد را در سایت پیدا کردم:",
 		nothing:
-			"این مورد را در سایت پیدا نکردم. تیم ما مستقیم در واتساپ کمکتان می‌کند — روی «صحبت با کارشناس» بزنید.",
+			"این مورد را در سایت پیدا نکردم. تیم ما مستقیم در واتساپ کمکتان می‌کند. روی «صحبت با کارشناس» بزنید.",
 		error:
 			"متأسفیم، خطایی رخ داد. دوباره تلاش کنید یا در واتساپ با ما تماس بگیرید.",
 		suggestions: [
@@ -174,7 +174,7 @@ function localAnswer(
 	if (docs.length) {
 		lines.push(ui.found);
 		for (const d of docs)
-			lines.push(`- [${d.title}](${d.url})${d.extra ? ` — ${d.extra}` : ""}`);
+			lines.push(`- [${d.title}](${d.url})${d.extra ? `: ${d.extra}` : ""}`);
 	}
 	return lines.join("\n");
 }
@@ -215,9 +215,14 @@ function renderInline(s: string, key: string): ReactNode[] {
 	return out;
 }
 
+/** The site uses no long dash (U+2014): one in an answer becomes a comma, an Arabic one after Arabic or Persian text. */
+const LONG_DASH = /\s*\u2014\s*/g;
+const withoutLongDash = (s: string) =>
+	s.replace(LONG_DASH, (_m, at: number) => (/[\u0600-\u06FF]/.test(s.slice(Math.max(0, at - 12), at)) ? "، " : ", "));
+
 function Markdown({ source }: { source: string }) {
 	const blocks: ReactNode[] = [];
-	const lines = source.split("\n");
+	const lines = withoutLongDash(source).split("\n");
 	let list: string[] = [];
 	const flush = (k: number) => {
 		if (!list.length) return;

@@ -22,9 +22,9 @@ faq: [{"q":"Is it suitable for different body heights?","a":"Yes, the straps are
 The Ortino posture corrector supports the spine and shoulders with an ergonomic design and light, breathable materials. It helps correct posture and is ideal for daily use, computer work and studying.
 
 ## Key Features
-- **Quality materials** — Breathable, lightweight fabrics for comfort.
-- **Adjustable fit** — Strap tension and size can be adjusted to your body.
-- **Easy to use** — Simple to put on and wear every day.
+- **Quality materials:** Breathable, lightweight fabrics for comfort.
+- **Adjustable fit:** Strap tension and size can be adjusted to your body.
+- **Easy to use:** Simple to put on and wear every day.
 
 ## Indications
 - Correcting rounded shoulders and forward head posture
@@ -37,8 +37,8 @@ The Ortino posture corrector supports the spine and shoulders with an ergonomic 
 3. Adjust strap tension until it feels comfortable and supportive.
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

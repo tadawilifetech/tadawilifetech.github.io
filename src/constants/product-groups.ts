@@ -103,7 +103,7 @@ export const ORTHOPEDIC_FAQ: Record<string, { q: string; a: string }[]> = {
 		},
 		{
 			q: "How are Ortino products different from other orthopedic supports?",
-			a: "Orthopedic supports fall into general products — mostly elastic and fabric, sold in pharmacies and offering less support — and specialist products. Ortino’s advanced range is specialist-grade, designed on the Aspen (USA) platform using premium polymer and textile materials.",
+			a: "Orthopedic supports fall into general products (mostly elastic and fabric, sold in pharmacies and offering less support) and specialist products. Ortino’s advanced range is specialist-grade, designed on the Aspen (USA) platform using premium polymer and textile materials.",
 		},
 		{
 			q: "What materials are Ortino products made of?",
@@ -111,7 +111,7 @@ export const ORTHOPEDIC_FAQ: Record<string, { q: string; a: string }[]> = {
 		},
 		{
 			q: "Should I see a doctor before buying a back brace?",
-			a: "Yes — if your back pain is acute or chronic, consult a specialist physician before using a brace.",
+			a: "Yes. If your back pain is acute or chronic, consult a specialist physician before using a brace.",
 		},
 		{
 			q: "How do I order?",

@@ -58,7 +58,7 @@
 	background: var(--primary);
 }
 .section-title {
-	font-size: clamp(1.45rem, 2.4vw, 2rem);
+	font-size: clamp(1.3rem, 1.9vw, 1.65rem);
 	font-weight: 800;
 	line-height: 1.2;
 	letter-spacing: -0.015em;
@@ -185,6 +185,8 @@
 	transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 textarea.field-input { height: auto; min-height: 7rem; padding-block: 0.75rem; resize: vertical; }
+/* iPhone Safari zooms into any field set below 16px when it gets focus */
+@media (max-width: 640px) { .field-input { font-size: 16px; } }
 select.field-input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 1.1rem) 1.25rem, calc(100% - 0.8rem) 1.25rem; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; }
 [dir="rtl"] select.field-input { background-position: 1.1rem 1.25rem, 0.8rem 1.25rem; }
 :root.dark .field-input { color: rgb(255 255 255 / 0.88); background: rgb(255 255 255 / 0.05); }
@@ -199,6 +201,67 @@ select.field-input { appearance: none; background-image: linear-gradient(45deg, 
 }
 .field-input[aria-invalid="true"] { border-color: var(--accent-red); }
 .field-error { margin-top: 0.3rem; font-size: 0.78rem; color: var(--accent-red); }
+.field-optional { margin-inline-start: 0.35em; font-weight: 500; opacity: 0.6; }
+
+/* A form's failure line, and the hidden field that only bots fill in */
+.form-fail {
+	padding: 0.75rem 0.95rem;
+	border-radius: 0.85rem;
+	font-size: 0.88rem;
+	font-weight: 600;
+	line-height: 1.55;
+	color: #8f1118;
+	background: #fdecec;
+}
+:root.dark .form-fail { color: #ffb4b8; background: rgb(214 53 59 / 0.16); }
+.form-trap { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The security check (components/forms/HumanCheck.tsx): a tick box that looks like a field */
+.human-check {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	max-width: 22rem;
+	height: 3.1rem;
+	padding-inline: 0.85rem;
+	border-radius: 0.85rem;
+	border: 1.5px solid transparent;
+	background: rgb(0 0 0 / 0.035);
+	color: rgb(0 0 0 / 0.8);
+	font-size: 0.92rem;
+	font-weight: 600;
+	text-align: start;
+	cursor: pointer;
+	transition: border-color 0.2s ease, background 0.2s ease;
+}
+:root.dark .human-check { background: rgb(255 255 255 / 0.05); color: rgb(255 255 255 / 0.85); }
+.human-check:hover { background: rgb(0 0 0 / 0.05); }
+:root.dark .human-check:hover { background: rgb(255 255 255 / 0.08); }
+.human-check:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 15%, transparent); }
+.human-check-box {
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 0.4rem;
+	border: 2px solid rgb(0 0 0 / 0.28);
+	background: white;
+	transition: border-color 0.2s ease, background 0.2s ease;
+}
+:root.dark .human-check-box { border-color: rgb(255 255 255 / 0.35); background: transparent; }
+.human-check-box svg { width: 1rem; height: 1rem; fill: none; stroke: white; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.15s ease; }
+.human-check-label { flex: 1; min-width: 0; }
+.human-check-logo { flex-shrink: 0; opacity: 0.85; }
+.human-check[data-state="working"] { cursor: progress; }
+.human-check[data-state="working"] .human-check-box { border-color: var(--primary); border-top-color: transparent; border-radius: 999px; animation: human-check-spin 0.8s linear infinite; }
+.human-check[data-state="done"] { cursor: default; border-color: color-mix(in oklch, #0a7f5a 45%, transparent); }
+.human-check[data-state="done"] .human-check-box { border-color: #0a7f5a; background: #0a7f5a; }
+.human-check[data-state="done"] .human-check-box svg { opacity: 1; }
+.human-check[data-state="failed"] { border-color: var(--accent-red); }
+@keyframes human-check-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .human-check[data-state="working"] .human-check-box { animation-duration: 2.4s; } }
 
 /* Choice pills (radio / checkbox) */
 .choice {

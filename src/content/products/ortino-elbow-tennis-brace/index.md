@@ -22,9 +22,9 @@ faq: [{"q":"How does it reduce pain?","a":"Targeted pressure on the forearm musc
 The Ortino tennis elbow brace helps control and stabilise elbow movement and adds support to the muscles and soft tissues around the elbow.
 
 ## Key Features
-- **Quick Fit pulley system** — Precise, targeted compression.
-- **High-quality materials** — Comfortable and durable.
-- **Long-term wear** — Slim enough for daily use under clothing.
+- **Quick Fit pulley system:** Precise, targeted compression.
+- **High-quality materials:** Comfortable and durable.
+- **Long-term wear:** Slim enough for daily use under clothing.
 
 ## Indications
 - Lateral epicondylitis (tennis elbow)
@@ -33,8 +33,8 @@ The Ortino tennis elbow brace helps control and stabilise elbow movement and add
 - Professional and recreational sport
 
 ## Important Usage Tips
-- **Consult your physician** — Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
-- **Limitations & warnings** — Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
-- **Use intermittently** — Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
-- **Keep exercising** — A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
-- **Adjust correctly** — It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.
+- **Consult your physician:** Speak with a specialist before starting any orthopedic support so it is used safely and effectively for your condition.
+- **Limitations & warnings:** Follow the instructions carefully. Some conditions may not benefit from a brace, so a professional assessment matters.
+- **Use intermittently:** Do not wear the brace continuously without breaks. Wear time depends on your condition and your doctor’s advice; remove it while sleeping unless instructed otherwise.
+- **Keep exercising:** A brace supports you but does not replace strengthening exercises or physiotherapy recommended by your clinician.
+- **Adjust correctly:** It should be firm enough to support, but never so tight that it restricts circulation. Pressure should be distributed evenly.

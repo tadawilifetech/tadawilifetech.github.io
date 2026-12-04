@@ -29,7 +29,7 @@
 
 import { WorkerEntrypoint } from "cloudflare:workers";
 
-const LOCALHOST =/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const LOCALHOST = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LANGS = ["en", "ar", "fa"];
 
@@ -425,7 +425,11 @@ const NOTICES = {
 export class Notices extends WorkerEntrypoint {
 	async fetch(request) {
 		const notice = await request.json().catch(() => null);
-		if (notice?.section === "comments" && notice.row && typeof notice.row === "object") {
+		if (
+			notice?.section === "comments" &&
+			notice.row &&
+			typeof notice.row === "object"
+		) {
 			const { author, body, page, kind } = notice.row;
 			await notify(this.env, "comments", {
 				author: String(author ?? "").slice(0, 100),

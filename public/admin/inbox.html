@@ -767,7 +767,9 @@
           renderTabs();
           render();
         } catch (error) {
-          if (error.message === 'reviews-unauthorized') say('Comments and ratings could not be opened with this sign-in. Sign out, sign in again with GitHub, and press Refresh.', 'error');
+          // Both Workers check the same GitHub sign-in, so when the rest of the inbox opens and this does not,
+          // the comments Worker is the one out of date (an older version only knew a separate admin key)
+          if (error.message === 'reviews-unauthorized') say('The comments service did not accept this sign-in, although the rest of the inbox did. Its Cloudflare Worker (comments-worker) needs to be deployed again, then press Refresh.', 'error');
           else if (error.message !== 'unauthorized') say('Could not load the inbox. Check your connection and press Refresh.', 'error');
         }
       }

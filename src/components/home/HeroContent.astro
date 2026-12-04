@@ -11,20 +11,23 @@ interface Props {
 const { locale, variant } = Astro.props;
 const t = {
 	en: {
+		eyebrow: "Sleep & orthopedic care · Muscat, Oman",
 		title: ["Breathe better.", "Sleep deeper.", "Live fully."],
-		sub: "Sleep apnea and orthopedic care, with real support from our team in Oman.",
+		sub: "CPAP and BiPAP devices, home sleep testing and orthopedic braces, with real support from our team.",
 		cta1: "Take the Sleep Assessment",
 		cta2: "Explore Products",
 	},
 	ar: {
+		eyebrow: "رعاية النوم والعظام · مسقط، عُمان",
 		title: ["تنفّس بشكل أفضل.", "نَم بعمق.", "عِش بحيوية."],
-		sub: "حلول انقطاع النفس أثناء النوم والعظام، مع دعم حقيقي من فريقنا في عُمان.",
+		sub: "أجهزة CPAP و BiPAP ودراسة النوم المنزلية ودعامات العظام، مع دعم حقيقي من فريقنا.",
 		cta1: "ابدأ تقييم النوم",
 		cta2: "تصفّح المنتجات",
 	},
 	fa: {
+		eyebrow: "مراقبت خواب و ارتوپدی · مسقط، عمان",
 		title: ["بهتر نفس بکشید.", "عمیق‌تر بخوابید.", "کامل‌تر زندگی کنید."],
-		sub: "راهکارهای آپنه خواب و ارتوپدی، با پشتیبانی واقعی از تیم ما در عمان.",
+		sub: "دستگاه‌های CPAP و BiPAP، تست خواب در منزل و بریس‌های ارتوپدی، با پشتیبانی واقعی از تیم ما.",
 		cta1: "شروع ارزیابی خواب",
 		cta2: "مشاهده محصولات",
 	},
@@ -34,8 +37,12 @@ const isOverlay = variant === "overlay";
 const TitleTag = isOverlay ? "p" : "h2";
 ---
 <div class:list={["hero-content", isOverlay ? "hero-content--overlay" : "hero-content--card"]}>
+    <p class="hero-eyebrow">
+        <Icon name="material-symbols:location-on-outline-rounded" class="hero-eyebrow-icon" aria-hidden="true" />
+        <span>{t.eyebrow}</span>
+    </p>
     <TitleTag class="hero-title">
-        {t.title.map((line, i) => <span class="hero-line" style={`--d:${i}`}><span>{line}</span></span>)}
+        {t.title.map((line) => <span class="hero-line">{line}</span>)}
     </TitleTag>
     <p class="hero-sub">{t.sub}</p>
     <div class="hero-actions">
@@ -43,7 +50,7 @@ const TitleTag = isOverlay ? "p" : "h2";
             <Icon name="material-symbols:bedtime-outline-rounded" class="text-xl" />
             <span>{t.cta1}</span>
         </a>
-        <a href={url(localizePath("/#products", locale))} class="hero-btn hero-btn--ghost">
+        <a href={url(localizePath("/#products", locale))} class="hero-btn hero-btn--light">
             <Icon name="material-symbols:grid-view-outline-rounded" class="text-xl" />
             <span>{t.cta2}</span>
         </a>
@@ -51,84 +58,113 @@ const TitleTag = isOverlay ? "p" : "h2";
 </div>
 
 <style>
-    .hero-content { color: white; max-width: 40rem; }
-    .hero-content--card {
-        position: relative;
-        overflow: hidden;
-        max-width: none;
-        border-radius: var(--radius-large);
-        padding: 1.75rem 1.4rem;
-        background: oklch(0.24 0.08 268);
+    /* A calm hero: the words come in once with a short fade and then nothing moves. */
+    .hero-content {
+        color: white;
+        max-width: 36rem;
+        animation: hero-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
     }
+    @keyframes hero-in {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .hero-content { animation: none; }
+    }
+
+    /* Plain text with an icon: no see-through (glass) capsule in the hero */
+    .hero-eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: rgb(255 255 255 / 0.82);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.4;
+    }
+    .hero-eyebrow :global(.hero-eyebrow-icon) { flex: none; width: 1rem; height: 1rem; color: #9db6ff; }
+
     .hero-title {
-        font-weight: 800;
-        line-height: 1.15;
-        font-size: clamp(1.75rem, 2.7vw, 2.6rem);
-        letter-spacing: -0.02em;
-        text-shadow: 0 4px 30px rgb(0 0 30 / 0.35);
+        margin-top: 1.1rem;
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        font-size: clamp(1.75rem, min(2.6vw, 5vh), 2.5rem);
     }
-    .hero-content--overlay .hero-title { font-size: clamp(1.75rem, min(2.7vw, 5.2vh), 2.6rem); }
-    @media (max-height: 860px) {
-        .hero-content--overlay .hero-sub { margin-top: 0.9rem; }
-        .hero-content--overlay .hero-actions { margin-top: 1.4rem; }
-    }
-    @media (max-height: 720px) {
-        .hero-content--overlay .hero-sub { display: none; }
-    }
-    .hero-content--card .hero-title { font-size: clamp(1.55rem, 6.6vw, 2rem); }
-    .hero-line { display: block; overflow: hidden; padding-bottom: 0.08em; }
-    .hero-line > span {
-        display: inline-block;
-        animation: hero-rise 0.9s cubic-bezier(0.23, 1, 0.32, 1) both;
-        animation-delay: calc(250ms + var(--d) * 120ms);
-    }
-    .hero-line:nth-child(2) > span {
-        color: #9fd8ff;
-    }
-    @keyframes hero-rise {
-        from { transform: translateY(110%); opacity: 0; }
-        to { transform: none; opacity: 1; }
-    }
+    /* Arabic script is joined: no letter spacing, and a little more room for its taller letters */
+    :global([dir="rtl"]) .hero-title { letter-spacing: 0; line-height: 1.35; }
+    .hero-line { display: block; }
+    .hero-line:nth-child(2) { color: #a9c3ff; }
+
     .hero-sub {
-        margin-top: 1.25rem;
-        font-size: clamp(0.95rem, 1.05vw, 1.05rem);
+        margin-top: 1rem;
+        max-width: 30rem;
+        font-size: clamp(0.95rem, 1.05vw, 1.0625rem);
         line-height: 1.7;
         color: rgb(255 255 255 / 0.78);
-        max-width: 28rem;
-        animation: hero-fade 1s ease 0.6s both;
     }
+
     .hero-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.75rem;
-        margin-top: 2rem;
-        animation: hero-fade 1s ease 0.75s both;
+        margin-top: 1.75rem;
     }
     .hero-btn {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
+        justify-content: center;
+        gap: 0.55rem;
         height: 3rem;
-        padding-inline: 1.15rem;
+        padding-inline: 1.35rem;
+        border: 1px solid transparent;
         border-radius: 999px;
-        font-weight: 700;
-        font-size: 0.92rem;
-        transition: background 0.2s ease;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        white-space: nowrap;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
     }
+    .hero-btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
     .hero-btn--primary {
         background: #4a63f0;
+        box-shadow: 0 10px 24px -12px rgb(74 99 240 / 0.9);
     }
-    .hero-btn--primary:hover { background: #3b52d8; }
-    .hero-btn--ghost {
-        background: rgb(255 255 255 / 0.12);
-        border: 1px solid rgb(255 255 255 / 0.28);
+    .hero-btn--primary:hover { background: #3d55e0; }
+    /* Both buttons are solid (no see-through glass): brand blue first, white with navy text second */
+    .hero-btn--light {
+        background: white;
+        color: #1b2559;
     }
-    .hero-btn--ghost:hover { background: rgb(255 255 255 / 0.2); }
-    @keyframes hero-fade {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: none; }
+    .hero-btn--light:hover { background: #e9edff; }
+
+    /* Short screens: keep the hero inside the banner */
+    @media (max-height: 760px) {
+        .hero-content--overlay .hero-sub { display: none; }
+        .hero-content--overlay .hero-actions { margin-top: 1.4rem; }
     }
-    @media (prefers-reduced-motion: reduce) {
-        .hero-line > span, .hero-sub, .hero-actions { animation: none; }
+
+    /* Phones and tablets: the same words on a card under the photo */
+    .hero-content--card {
+        position: relative;
+        overflow: hidden;
+        max-width: none;
+        padding: 1.75rem 1.4rem;
+        border-radius: var(--radius-large);
+        background:
+            radial-gradient(120% 90% at 100% 0%, rgb(74 99 240 / 0.38), transparent 60%),
+            linear-gradient(160deg, #18224f 0%, #0d1538 100%);
+    }
+    :global([dir="rtl"]) .hero-content--card {
+        background:
+            radial-gradient(120% 90% at 0% 0%, rgb(74 99 240 / 0.38), transparent 60%),
+            linear-gradient(200deg, #18224f 0%, #0d1538 100%);
+    }
+    .hero-content--card .hero-title { font-size: clamp(1.6rem, 7vw, 2rem); }
+    .hero-content--card .hero-actions { flex-direction: column; }
+    .hero-content--card .hero-btn { width: 100%; }
+    @media (min-width: 640px) {
+        .hero-content--card { padding: 2rem; }
+        .hero-content--card .hero-actions { flex-direction: row; }
+        .hero-content--card .hero-btn { width: auto; }
     }
 </style>

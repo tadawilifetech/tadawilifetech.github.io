@@ -6,7 +6,10 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Roboto", "sans-serif", ...defaultTheme.fontFamily.sans],
+        // Vazirmatn right after Roboto: Roboto has no Arabic letters, so Arabic and Persian words on an English
+        // page (the language menu, names in comments, AI answers) are drawn in the site's own Arabic/Persian font
+        // too, never in a system one. Right-to-left pages use Vazirmatn for everything (src/styles/rtl.css).
+        sans: ["Roboto", "Vazirmatn", ...defaultTheme.fontFamily.sans],
       },
     },
   },

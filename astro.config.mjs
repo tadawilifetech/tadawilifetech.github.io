@@ -26,6 +26,27 @@ import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 
+// The content admin (Sveltia CMS) is a plain file, public/admin/index.html. GitHub Pages serves it at /admin/,
+// but the dev server serves files in public/ only by their full name, so /admin/ was a 404 there. On the dev
+// server, do what Pages does: /admin → /admin/, and /admin/ → admin/index.html. The built site is unchanged.
+const adminIndexOnDevServer = {
+	name: "tadawi-admin-index-on-dev-server",
+	/** @param {import('vite').ViteDevServer} server */
+	configureServer(server) {
+		server.middlewares.use((req, res, next) => {
+			const [path, query] = (req.url ?? "").split("?");
+			const search = query ? `?${query}` : "";
+			if (path === "/admin") {
+				res.writeHead(302, { Location: `/admin/${search}` });
+				res.end();
+				return;
+			}
+			if (path === "/admin/") req.url = `/admin/index.html${search}`;
+			next();
+		});
+	},
+};
+
 // https://astro.build/config
 export default defineConfig({
 	site: "https://tadawilifetech.com",
@@ -114,8 +135,10 @@ export default defineConfig({
 			},
 			workbox: {
 				navigateFallback: "/404/",
+				// The admin pages always come from the network, so a new version of them is used at once
+				navigateFallbackDenylist: [/^\/(?:[a-z]{2}\/)?admin(?:-comments)?(?:\/|$)/],
 				globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,avif,json,txt,xml}"],
-				globIgnores: ["**/decap-cms-app*.js"],
+				globIgnores: ["admin/**", "*/admin/**", "admin-comments/**"],
 			},
 			manifest: {
 				id: "/",
@@ -240,6 +263,7 @@ export default defineConfig({
 		],
 	},
 	vite: {
+		plugins: [adminIndexOnDevServer],
 		build: {
 			rollupOptions: {
 				onwarn(warning, warn) {

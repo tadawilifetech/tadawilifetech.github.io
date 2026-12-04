@@ -1,28 +1,5 @@
 ---
-import AdminCommentsApp from "@components/AdminComments";
+// Comments (and star ratings) are managed in the admin inbox now, with the content admin's GitHub sign-in:
+// /admin/inbox.html#comments. This address stays as a way in for old links and bookmarks.
+return Astro.redirect("/admin/inbox.html#comments", 301);
 ---
-
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="robots" content="noindex, nofollow" />
-		<link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32" />
-		<link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
-		<link rel="shortcut icon" href="/favicon.ico" />
-		<title>Comment Moderation</title>
-		<style>
-			:root {
-				color-scheme: light;
-				font-family: "Segoe UI", system-ui, sans-serif;
-				background: #f9fafb;
-				color: #111827;
-			}
-			body { margin: 0; min-height: 100vh; }
-		</style>
-	</head>
-	<body>
-		<AdminCommentsApp client:only="react" />
-	</body>
-</html>

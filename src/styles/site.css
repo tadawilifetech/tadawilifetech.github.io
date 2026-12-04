@@ -39,10 +39,10 @@
 }
 
 /* ---------- Section headings ---------- */
+/* The small label above a heading ("Our products", "Your result"): text only, no line beside it */
 .section-eyebrow {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.45rem;
 	font-size: 0.75rem;
 	font-weight: 800;
 	letter-spacing: 0.12em;
@@ -50,13 +50,6 @@
 	color: var(--primary);
 }
 [dir="rtl"] .section-eyebrow { letter-spacing: 0; }
-.section-eyebrow::before {
-	content: "";
-	width: 1.6rem;
-	height: 2px;
-	border-radius: 2px;
-	background: var(--primary);
-}
 .section-title {
 	font-size: clamp(1.3rem, 1.9vw, 1.65rem);
 	font-weight: 800;

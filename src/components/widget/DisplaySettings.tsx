@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { FaArrowRotateLeft } from "react-icons/fa6";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { applyStoredLanguage } from "@utils/lang-utils";
 import { getDefaultHue, getHue, setHue } from "@utils/setting-utils";
+import { useEffect, useState } from "react";
+import { FaArrowRotateLeft } from "react-icons/fa6";
 
 export default function DisplaySettings() {
 	const [hue, setHueState] = useState(0);
@@ -25,9 +25,7 @@ export default function DisplaySettings() {
 			className="float-panel float-panel-closed absolute transition-all w-80 ltr:right-4 rtl:left-4 px-4 py-4"
 		>
 			<div className="flex flex-row gap-2 mb-3 items-center justify-between">
-				<div
-					className="flex gap-2 font-bold text-lg text-neutral-900 dark:text-neutral-100 transition relative ms-3 before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)] before:absolute ltr:before:-left-3 rtl:before:-right-3 before:top-[0.33rem]"
-				>
+				<div className="flex gap-2 font-bold text-lg text-neutral-900 dark:text-neutral-100 transition relative">
 					<span data-i18n="themeColor">{i18n(I18nKey.themeColor)}</span>
 					<button
 						aria-label="Reset to Default"
@@ -61,7 +59,9 @@ export default function DisplaySettings() {
 					min="0"
 					max="360"
 					value={hue}
-					onChange={(event) => setHueState(Number.parseInt(event.target.value, 10))}
+					onChange={(event) =>
+						setHueState(Number.parseInt(event.target.value, 10))
+					}
 					className="slider"
 					id="colorSlider"
 					step="5"

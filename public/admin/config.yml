@@ -1,19 +1,48 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@0.265/schema/sveltia-cms.json
+#
+# Tadawi Life Tech website admin, built on Sveltia CMS: https://tadawilifetech.com/admin/
+# Docs: https://sveltiacms.app/en/docs/start . The page that loads it is ./index.html, which also adds the
+# Inbox and Settings items (messages, product requests, referrals, registrations and the Telegram bot) to
+# the sidebar.
+#
+# Publishing: every save is a commit to the main branch of tadawilifetech/tadawilifetech.github.io. The push
+# runs the GitHub Pages workflow (.github/workflows/build.yml), which rebuilds the site, so a change is live
+# a few minutes after it is saved. (Pull before pushing local work, since the CMS commits to main as well.)
+#
+# Signing in: "Sign In with GitHub" goes through the OAuth Worker in /oauth-worker (decap-cms-oauth, at
+# backend.base_url below), so anyone with write access to the repository can sign in. "Sign In Using Access
+# Token" stays as a fallback: a fine-grained personal access token for this repository with
+# "Contents: Read and write".
+#
+# Working locally: run the dev server and open http://localhost:4321/admin/. Sign in with GitHub, or, in
+# Chrome or Edge, choose "Work with Local Repository" and pick this project's folder to edit the files on
+# disk without committing.
+#
+# Every entry is one file per language in the same folder: index.md (English), index.ar.md and index.fa.md,
+# each with its own collection below (filtered by the lang field). They are read through
+# src/content/config.ts, whose schema stops the build if a file does not match it: when changing the fields
+# below, change that schema with them.
+
 backend:
   name: github
   repo: tadawilifetech/tadawilifetech.github.io
   branch: main
-  squash_merges: true
   base_url: https://decap-cms-oauth.miladsoft.workers.dev
   auth_endpoint: auth
+  auth_methods: [oauth, token]
+  commit_messages:
+    create: 'content: add {{collection}} {{slug}}'
+    update: 'content: update {{collection}} {{slug}}'
+    delete: 'content: remove {{collection}} {{slug}}'
+    uploadMedia: 'content: upload {{path}}'
+    deleteMedia: 'content: delete {{path}}'
 
+app_title: Tadawi Life Tech
 site_url: https://tadawilifetech.com
 display_url: https://tadawilifetech.com
-
 logo:
-  src: /logo-tadawi.svg
-  show_in_header: false
+  src: /favicon/favicon-light-192.png
 
-locale: en
 show_preview_links: false
 
 editor:
@@ -27,322 +56,11 @@ slug:
   clean_accents: true
 
 collections:
-  - name: posts_en
-    label: "Posts (English)"
-    label_singular: "Post (EN)"
-    description: English posts
-    folder: src/content/posts
-    path: "{{slug}}/index"
-    create: true
-    delete: true
-    extension: md
-    format: frontmatter
-    media_folder: /public/uploads/posts
-    public_folder: /uploads/posts
-    filter:
-      field: lang
-      value: en
-    summary: "{{title}}"
-    sortable_fields:
-      - published
-      - updated
-      - title
-    view_filters:
-      - label: Drafts
-        field: draft
-        pattern: true
-      - label: Published
-        field: draft
-        pattern: false
-    fields:
-      - label: Title
-        name: title
-        widget: string
-      - label: Translation Key
-        name: translationKey
-        widget: string
-        required: true
-        hint: Shared identifier across all language versions.
-      - label: Published At
-        name: published
-        widget: datetime
-        date_format: YYYY-MM-DD
-        time_format: false
-        format: YYYY-MM-DD
-      - label: Updated At
-        name: updated
-        widget: datetime
-        required: false
-        date_format: YYYY-MM-DD
-        time_format: false
-        format: YYYY-MM-DD
-      - label: Description
-        name: description
-        widget: text
-        required: false
-      - label: Cover Image
-        name: image
-        widget: image
-        required: false
-      - label: Tags
-        name: tags
-        widget: list
-        required: false
-      - label: Category
-        name: category
-        widget: string
-        required: false
-      - label: Draft
-        name: draft
-        widget: boolean
-        default: true
-        required: false
-      - label: Language Code
-        name: lang
-        widget: hidden
-        default: en
-      - label: Content
-        name: body
-        widget: markdown
-
-  - name: posts_ar
-    label: "Posts (العربية)"
-    label_singular: "Post (AR)"
-    description: Arabic posts
-    folder: src/content/posts
-    path: "{{slug}}/index.ar"
-    create: true
-    delete: true
-    extension: md
-    format: frontmatter
-    media_folder: /public/uploads/posts
-    public_folder: /uploads/posts
-    filter:
-      field: lang
-      value: ar
-    summary: "{{title}}"
-    sortable_fields:
-      - published
-      - updated
-      - title
-    view_filters:
-      - label: Drafts
-        field: draft
-        pattern: true
-      - label: Published
-        field: draft
-        pattern: false
-    fields:
-      - label: Title
-        name: title
-        widget: string
-      - label: Translation Key
-        name: translationKey
-        widget: string
-        required: true
-        hint: Shared identifier across all language versions.
-      - label: Published At
-        name: published
-        widget: datetime
-        date_format: YYYY-MM-DD
-        time_format: false
-        format: YYYY-MM-DD
-      - label: Updated At
-        name: updated
-        widget: datetime
-        required: false
-        date_format: YYYY-MM-DD
-        time_format: false
-        format: YYYY-MM-DD
-      - label: Description
-        name: description
-        widget: text
-        required: false
-      - label: Cover Image
-        name: image
-        widget: image
-        required: false
-      - label: Tags
-        name: tags
-        widget: list
-        required: false
-      - label: Category
-        name: category
-        widget: string
-        required: false
-      - label: Draft
-        name: draft
-        widget: boolean
-        default: true
-        required: false
-      - label: Language Code
-        name: lang
-        widget: hidden
-        default: ar
-      - label: Content
-        name: body
-        widget: markdown
-
-  - name: posts_fa
-    label: "Posts (فارسی)"
-    label_singular: "Post (FA)"
-    description: Persian posts
-    folder: src/content/posts
-    path: "{{slug}}/index.fa"
-    create: true
-    delete: true
-    extension: md
-    format: frontmatter
-    media_folder: /public/uploads/posts
-    public_folder: /uploads/posts
-    filter:
-      field: lang
-      value: fa
-    summary: "{{title}}"
-    sortable_fields:
-      - published
-      - updated
-      - title
-    view_filters:
-      - label: Drafts
-        field: draft
-        pattern: true
-      - label: Published
-        field: draft
-        pattern: false
-    fields:
-      - label: Title
-        name: title
-        widget: string
-      - label: Translation Key
-        name: translationKey
-        widget: string
-        required: true
-        hint: Shared identifier across all language versions.
-      - label: Published At
-        name: published
-        widget: datetime
-        date_format: YYYY-MM-DD
-        time_format: false
-        format: YYYY-MM-DD
-      - label: Updated At
-        name: updated
-        widget: datetime
-        required: false
-        date_format: YYYY-MM-DD
-        time_format: false
-        format: YYYY-MM-DD
-      - label: Description
-        name: description
-        widget: text
-        required: false
-      - label: Cover Image
-        name: image
-        widget: image
-        required: false
-      - label: Tags
-        name: tags
-        widget: list
-        required: false
-      - label: Category
-        name: category
-        widget: string
-        required: false
-      - label: Draft
-        name: draft
-        widget: boolean
-        default: true
-        required: false
-      - label: Language Code
-        name: lang
-        widget: hidden
-        default: fa
-      - label: Content
-        name: body
-        widget: markdown
-
-  - name: pages
-    label: Pages
-    label_singular: Page
-    description: Manage static pages
-    files:
-      - label: About Page
-        name: about
-        file: src/content/spec/about.md
-        preview_path: en/about/
-        fields:
-          - label: Translation Key
-            name: translationKey
-            widget: hidden
-            default: about
-          - label: Language Code
-            name: lang
-            widget: hidden
-            default: en
-          - label: Content
-            name: body
-            widget: markdown
-      - label: About Page (Arabic)
-        name: about_ar
-        file: src/content/spec/about.ar.md
-        preview_path: ar/about/
-        fields:
-          - label: Translation Key
-            name: translationKey
-            widget: hidden
-            default: about
-          - label: Language Code
-            name: lang
-            widget: hidden
-            default: ar
-          - label: Content
-            name: body
-            widget: markdown
-      - label: About Page (Persian)
-        name: about_fa
-        file: src/content/spec/about.fa.md
-        preview_path: fa/about/
-        fields:
-          - label: Translation Key
-            name: translationKey
-            widget: hidden
-            default: about
-          - label: Language Code
-            name: lang
-            widget: hidden
-            default: fa
-          - label: Content
-            name: body
-            widget: markdown
-      - label: Medical Evidence
-        name: medical_evidence
-        file: src/content/spec/medical-evidence.md
-        preview_path: en/medical-evidence/
-        fields:
-          - { label: Translation Key, name: translationKey, widget: hidden, default: medical-evidence }
-          - { label: Language Code, name: lang, widget: hidden, default: en }
-          - { label: Content, name: body, widget: markdown, required: false }
-      - label: Medical Evidence (Arabic)
-        name: medical_evidence_ar
-        file: src/content/spec/medical-evidence.ar.md
-        preview_path: ar/medical-evidence/
-        fields:
-          - { label: Translation Key, name: translationKey, widget: hidden, default: medical-evidence }
-          - { label: Language Code, name: lang, widget: hidden, default: ar }
-          - { label: Content, name: body, widget: markdown, required: false }
-      - label: Medical Evidence (Persian)
-        name: medical_evidence_fa
-        file: src/content/spec/medical-evidence.fa.md
-        preview_path: fa/medical-evidence/
-        fields:
-          - { label: Translation Key, name: translationKey, widget: hidden, default: medical-evidence }
-          - { label: Language Code, name: lang, widget: hidden, default: fa }
-          - { label: Content, name: body, widget: markdown, required: false }
-
   - name: products_en
-    label: "Products (English)"
+    label: "Products · English"
+    icon: inventory_2
     label_singular: "Product (EN)"
-    description: English products
+    description: Sleep apnea products and orthopedic braces, English pages.
     folder: src/content/products
     path: "{{slug}}/index"
     create: true
@@ -484,9 +202,10 @@ collections:
         widget: markdown
 
   - name: products_ar
-    label: "Products (العربية)"
+    label: "Products · العربية"
+    icon: inventory_2
     label_singular: "Product (AR)"
-    description: Arabic products
+    description: Sleep apnea products and orthopedic braces, Arabic pages.
     folder: src/content/products
     path: "{{slug}}/index.ar"
     create: true
@@ -628,9 +347,10 @@ collections:
         widget: markdown
 
   - name: products_fa
-    label: "Products (فارسی)"
+    label: "Products · فارسی"
+    icon: inventory_2
     label_singular: "Product (FA)"
-    description: Persian products
+    description: Sleep apnea products and orthopedic braces, Persian pages.
     folder: src/content/products
     path: "{{slug}}/index.fa"
     create: true
@@ -770,3 +490,323 @@ collections:
       - label: Content
         name: body
         widget: markdown
+
+  - divider: true
+
+  - name: posts_en
+    label: "Blog · English"
+    icon: article
+    label_singular: "Post (EN)"
+    description: Blog posts in English.
+    folder: src/content/posts
+    path: "{{slug}}/index"
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    media_folder: /public/uploads/posts
+    public_folder: /uploads/posts
+    filter:
+      field: lang
+      value: en
+    summary: "{{title}}"
+    sortable_fields:
+      - published
+      - updated
+      - title
+    view_filters:
+      - label: Drafts
+        field: draft
+        pattern: true
+      - label: Published
+        field: draft
+        pattern: false
+    fields:
+      - label: Title
+        name: title
+        widget: string
+      - label: Translation Key
+        name: translationKey
+        widget: string
+        required: true
+        hint: Shared identifier across all language versions.
+      - label: Published At
+        name: published
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - label: Updated At
+        name: updated
+        widget: datetime
+        required: false
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - label: Description
+        name: description
+        widget: text
+        required: false
+      - label: Cover Image
+        name: image
+        widget: image
+        required: false
+      - label: Tags
+        name: tags
+        widget: list
+        required: false
+      - label: Category
+        name: category
+        widget: string
+        required: false
+      - label: Draft
+        name: draft
+        widget: boolean
+        default: true
+        required: false
+      - label: Language Code
+        name: lang
+        widget: hidden
+        default: en
+      - label: Content
+        name: body
+        widget: markdown
+
+  - name: posts_ar
+    label: "Blog · العربية"
+    icon: article
+    label_singular: "Post (AR)"
+    description: Blog posts in Arabic.
+    folder: src/content/posts
+    path: "{{slug}}/index.ar"
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    media_folder: /public/uploads/posts
+    public_folder: /uploads/posts
+    filter:
+      field: lang
+      value: ar
+    summary: "{{title}}"
+    sortable_fields:
+      - published
+      - updated
+      - title
+    view_filters:
+      - label: Drafts
+        field: draft
+        pattern: true
+      - label: Published
+        field: draft
+        pattern: false
+    fields:
+      - label: Title
+        name: title
+        widget: string
+      - label: Translation Key
+        name: translationKey
+        widget: string
+        required: true
+        hint: Shared identifier across all language versions.
+      - label: Published At
+        name: published
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - label: Updated At
+        name: updated
+        widget: datetime
+        required: false
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - label: Description
+        name: description
+        widget: text
+        required: false
+      - label: Cover Image
+        name: image
+        widget: image
+        required: false
+      - label: Tags
+        name: tags
+        widget: list
+        required: false
+      - label: Category
+        name: category
+        widget: string
+        required: false
+      - label: Draft
+        name: draft
+        widget: boolean
+        default: true
+        required: false
+      - label: Language Code
+        name: lang
+        widget: hidden
+        default: ar
+      - label: Content
+        name: body
+        widget: markdown
+
+  - name: posts_fa
+    label: "Blog · فارسی"
+    icon: article
+    label_singular: "Post (FA)"
+    description: Blog posts in Persian.
+    folder: src/content/posts
+    path: "{{slug}}/index.fa"
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    media_folder: /public/uploads/posts
+    public_folder: /uploads/posts
+    filter:
+      field: lang
+      value: fa
+    summary: "{{title}}"
+    sortable_fields:
+      - published
+      - updated
+      - title
+    view_filters:
+      - label: Drafts
+        field: draft
+        pattern: true
+      - label: Published
+        field: draft
+        pattern: false
+    fields:
+      - label: Title
+        name: title
+        widget: string
+      - label: Translation Key
+        name: translationKey
+        widget: string
+        required: true
+        hint: Shared identifier across all language versions.
+      - label: Published At
+        name: published
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - label: Updated At
+        name: updated
+        widget: datetime
+        required: false
+        date_format: YYYY-MM-DD
+        time_format: false
+        format: YYYY-MM-DD
+      - label: Description
+        name: description
+        widget: text
+        required: false
+      - label: Cover Image
+        name: image
+        widget: image
+        required: false
+      - label: Tags
+        name: tags
+        widget: list
+        required: false
+      - label: Category
+        name: category
+        widget: string
+        required: false
+      - label: Draft
+        name: draft
+        widget: boolean
+        default: true
+        required: false
+      - label: Language Code
+        name: lang
+        widget: hidden
+        default: fa
+      - label: Content
+        name: body
+        widget: markdown
+
+  - divider: true
+
+  - name: pages
+    label: "Pages"
+    icon: description
+    label_singular: Page
+    description: About and Medical Evidence, in each language.
+    files:
+      - label: About Page
+        name: about
+        file: src/content/spec/about.md
+        preview_path: en/about/
+        fields:
+          - label: Translation Key
+            name: translationKey
+            widget: hidden
+            default: about
+          - label: Language Code
+            name: lang
+            widget: hidden
+            default: en
+          - label: Content
+            name: body
+            widget: markdown
+      - label: About Page (Arabic)
+        name: about_ar
+        file: src/content/spec/about.ar.md
+        preview_path: ar/about/
+        fields:
+          - label: Translation Key
+            name: translationKey
+            widget: hidden
+            default: about
+          - label: Language Code
+            name: lang
+            widget: hidden
+            default: ar
+          - label: Content
+            name: body
+            widget: markdown
+      - label: About Page (Persian)
+        name: about_fa
+        file: src/content/spec/about.fa.md
+        preview_path: fa/about/
+        fields:
+          - label: Translation Key
+            name: translationKey
+            widget: hidden
+            default: about
+          - label: Language Code
+            name: lang
+            widget: hidden
+            default: fa
+          - label: Content
+            name: body
+            widget: markdown
+      - label: Medical Evidence
+        name: medical_evidence
+        file: src/content/spec/medical-evidence.md
+        preview_path: en/medical-evidence/
+        fields:
+          - { label: Translation Key, name: translationKey, widget: hidden, default: medical-evidence }
+          - { label: Language Code, name: lang, widget: hidden, default: en }
+          - { label: Content, name: body, widget: markdown, required: false }
+      - label: Medical Evidence (Arabic)
+        name: medical_evidence_ar
+        file: src/content/spec/medical-evidence.ar.md
+        preview_path: ar/medical-evidence/
+        fields:
+          - { label: Translation Key, name: translationKey, widget: hidden, default: medical-evidence }
+          - { label: Language Code, name: lang, widget: hidden, default: ar }
+          - { label: Content, name: body, widget: markdown, required: false }
+      - label: Medical Evidence (Persian)
+        name: medical_evidence_fa
+        file: src/content/spec/medical-evidence.fa.md
+        preview_path: fa/medical-evidence/
+        fields:
+          - { label: Translation Key, name: translationKey, widget: hidden, default: medical-evidence }
+          - { label: Language Code, name: lang, widget: hidden, default: fa }
+          - { label: Content, name: body, widget: markdown, required: false }

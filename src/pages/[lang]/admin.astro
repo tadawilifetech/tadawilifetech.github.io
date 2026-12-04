@@ -1,12 +1,12 @@
 ---
-import AdminShell from "@components/AdminShell.astro";
+// The content admin is one page for every language: public/admin/index.html (Sveltia CMS).
+// /en/admin/, /ar/admin/ and /fa/admin/ stay as ways in for old links and bookmarks.
 import { SUPPORTED_LOCALES } from "@utils/locale-utils";
 
 export async function getStaticPaths() {
 	return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
 }
 
-const currentLocale = Astro.params.lang;
+// 301: moved for good, so the page sends the visitor on at once
+return Astro.redirect("/admin/", 301);
 ---
-
-<AdminShell lang={currentLocale} />

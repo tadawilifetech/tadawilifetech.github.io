@@ -1,5 +1,11 @@
 import { captchaIssued, prepareCaptcha } from "@utils/site-api";
-import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+	type MouseEvent,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { formText } from "./form-text";
 
 /**
@@ -62,21 +68,37 @@ export default function HumanCheck({ locale, onChange, resetKey = 0 }: Props) {
 		if (!event.isTrusted || state === "working" || state === "done") return;
 		setState("working");
 		try {
-			const fresh = ready.current && Date.now() - ready.current.at < FRESH_FOR ? ready.current.token : null;
+			const fresh =
+				ready.current && Date.now() - ready.current.at < FRESH_FOR
+					? ready.current.token
+					: null;
 			// A beat of "Checking…" even when the answer is ready, so the tick is seen to do something
-			const [token] = await Promise.all([fresh ?? prepare(), new Promise((done) => setTimeout(done, 280))]);
+			const [token] = await Promise.all([
+				fresh ?? prepare(),
+				new Promise((done) => setTimeout(done, 280)),
+			]);
 			ready.current = null; // Used: never hand it out twice
 			report.current(token);
 			setState("done");
 			// The answer runs out in the end; the box then waits for a new tick
-			timer.current = window.setTimeout(reset, Math.max(1000, captchaIssued(token) + TICK_LASTS - Date.now()));
+			timer.current = window.setTimeout(
+				reset,
+				Math.max(1000, captchaIssued(token) + TICK_LASTS - Date.now()),
+			);
 		} catch {
 			setState("failed");
 		}
 	}
 
 	return (
-		<button type="button" role="checkbox" aria-checked={state === "done"} className="human-check" data-state={state} onClick={tick}>
+		<button
+			type="button"
+			role="checkbox"
+			aria-checked={state === "done"}
+			className="human-check"
+			data-state={state}
+			onClick={tick}
+		>
 			<span className="human-check-box" aria-hidden="true">
 				<svg viewBox="0 0 24 24">
 					<path d="M5 12.5 9.5 17 19 7.5" />
@@ -85,7 +107,13 @@ export default function HumanCheck({ locale, onChange, resetKey = 0 }: Props) {
 			<span className="human-check-label" aria-live="polite">
 				{words[state]}
 			</span>
-			<img className="human-check-logo" src="/favicon/favicon-32x32.png" alt="" width="20" height="20" />
+			<img
+				className="human-check-logo"
+				src="/favicon/favicon-32x32.png"
+				alt=""
+				width="20"
+				height="20"
+			/>
 		</button>
 	);
 }

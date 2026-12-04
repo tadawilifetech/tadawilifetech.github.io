@@ -1,13 +1,23 @@
+# Comments and ratings of the products and blog posts on tadawilifetech.com (see index.js). They are kept in
+# a Turso database and shown to editors in the admin inbox (/admin/inbox.html, "Comments" and "Ratings").
+# Deploy from this folder: npx wrangler deploy
 name = "tadawi-comments-api"
 main = "index.js"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Explicitly no static assets
-[assets]
-directory = "./public"
+[vars]
+# People who can push to this GitHub repository can manage comments in the admin inbox.
+GITHUB_REPO = "tadawilifetech/tadawilifetech.github.io"
 
-# After deploying, set secrets:
-#   npx wrangler secret put TURSO_URL
-#   npx wrangler secret put TURSO_AUTH_TOKEN
-#   npx wrangler secret put ADMIN_SECRET
+# New comments are announced in Telegram by the tadawi-site Worker (site-worker in the repository). Its
+# Notices entrypoint can only be reached through this binding, never from the internet.
+[[services]]
+binding = "SITE"
+service = "tadawi-site"
+entrypoint = "Notices"
+
+# Secrets (npx wrangler secret put <name>):
+#   TURSO_URL         the database, libsql://<name>.turso.io
+#   TURSO_AUTH_TOKEN  its token
+#   ADMIN_SECRET      an extra admin key; editors normally sign in with GitHub instead

@@ -18,7 +18,13 @@ const TEXT = {
 	fa: { add: "افزودن به سبد", added: "به سبد اضافه شد" },
 } as const;
 
-export default function AddToCartButton({ id, title, price, url, locale = "en" }: Props) {
+export default function AddToCartButton({
+	id,
+	title,
+	price,
+	url,
+	locale = "en",
+}: Props) {
 	const ui = TEXT[(locale in TEXT ? locale : "en") as keyof typeof TEXT];
 	const [added, setAdded] = useState(false);
 	const timer = useRef(0);
@@ -33,8 +39,22 @@ export default function AddToCartButton({ id, title, price, url, locale = "en" }
 	}
 
 	return (
-		<button type="button" onClick={handleAdd} className={`btn-grad w-full ${added ? "!bg-[#0a7f5a]" : ""}`}>
-			{added ? <MdCheckCircleOutline className="text-[1.2rem] shrink-0" aria-hidden="true" /> : <MdOutlineShoppingCart className="text-[1.2rem] shrink-0" aria-hidden="true" />}
+		<button
+			type="button"
+			onClick={handleAdd}
+			className={`btn-grad w-full ${added ? "!bg-[#0a7f5a]" : ""}`}
+		>
+			{added ? (
+				<MdCheckCircleOutline
+					className="text-[1.2rem] shrink-0"
+					aria-hidden="true"
+				/>
+			) : (
+				<MdOutlineShoppingCart
+					className="text-[1.2rem] shrink-0"
+					aria-hidden="true"
+				/>
+			)}
 			<span aria-live="polite">{added ? ui.added : ui.add}</span>
 		</button>
 	);

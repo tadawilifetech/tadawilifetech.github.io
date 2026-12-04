@@ -1,53 +1,29 @@
 # tadawilifetech.com
 
-## Decap CMS
+## Content admin (Sveltia CMS)
 
-This project now includes a Decap CMS panel for managing blog content and the About page.
+The site's content is edited at `/admin/` with [Sveltia CMS](https://sveltiacms.app/en/docs/start), the same setup as the sbc.om admin.
 
-### Included routes and files
-
-- Admin route: `/admin/`
-- CMS page: `src/pages/admin.astro`
-- CMS config: `public/admin/config.yml`
+- Admin page: `public/admin/index.html` (loads Sveltia CMS, pinned to one version, and adds **Inbox** and **Settings** to the sidebar)
+- Admin config: `public/admin/config.yml` (its header explains signing in and publishing)
+- Sidebar: Products (English, Arabic, Persian), Blog (English, Arabic, Persian), Pages (About, Medical Evidence), then Inbox and Settings
 
 ### Managed content
 
-- Posts: `src/content/posts/**`
-- About page: `src/content/spec/about.md`
+- Products: `src/content/products/<name>/index.md`, `index.ar.md`, `index.fa.md`
+- Blog posts: `src/content/posts/<name>/index.md`, `index.ar.md`, `index.fa.md`
+- Pages: `src/content/spec/about*.md`, `src/content/spec/medical-evidence*.md`
+
+Every save is a commit to `main`, which rebuilds the site through GitHub Pages.
+
+### Signing in
+
+**Sign In with GitHub** goes through the OAuth Worker in `oauth-worker/` (`https://decap-cms-oauth.miladsoft.workers.dev`, with the secrets `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` and the GitHub OAuth App callback `https://decap-cms-oauth.miladsoft.workers.dev/callback`). Anyone who can push to this repository can sign in. **Sign In Using Access Token** works too, with a fine-grained token for this repository ("Contents: Read and write").
 
 ### Local usage
 
-Run the Astro dev server in one terminal:
+Run `pnpm dev` and open `http://localhost:4321/admin/`. Sign in with GitHub, or, in Chrome or Edge, choose **Work with Local Repository** and pick this project's folder to edit the files on disk without committing.
 
-```bash
-pnpm dev
-```
-
-Run the Decap local proxy in another terminal:
-
-```bash
-pnpm cms-proxy
-```
-
-Then open `/admin/` on your local site.
-
-### Production authentication
-
-This repository is currently a static Astro site. Decap CMS can render the admin panel immediately, but production login still requires an authentication backend.
-
-If you deploy on Netlify:
-
-- Use Netlify Identity or Git Gateway.
-
-If you keep deploying on GitHub Pages, Vercel, or another non-Netlify host:
-
-- Create or deploy an external OAuth client for Decap.
-- Add `base_url` and `auth_endpoint` under `backend` in `public/admin/config.yml`.
-
-This repository is configured to use the Cloudflare Worker at `https://decap-cms-oauth.miladsoft.workers.dev` for production Decap OAuth.
-You still need to set the Worker secrets `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, and configure the GitHub OAuth App callback URL to `https://decap-cms-oauth.miladsoft.workers.dev/callback`.
-
-Without that OAuth step, `/admin/` will load but production login and saving to GitHub will not complete.
 ## Messages, product requests and Telegram
 
 Everything visitors send from the site goes to the Cloudflare Worker in `site-worker/` (`tadawi-site`, with a D1 database of the same name):
@@ -63,7 +39,7 @@ Each form has the site's own security check ("Verify you are human": a short pro
 
 ### The inbox
 
-Open `/admin/inbox.html` (or the **Inbox** button in `/admin/`). It uses the same GitHub sign-in as the CMS; only accounts that can push to this repository can read it. From there you can read, search, filter unread, reply on WhatsApp or by email, mark as read and delete.
+Open `/admin/inbox.html` (or **Inbox** in the sidebar of `/admin/`; **Settings** there opens its Telegram settings). It uses the same GitHub sign-in as the CMS; only accounts that can push to this repository can read it. From there you can read, search, filter unread, reply on WhatsApp or by email, mark as read and delete.
 
 ### Telegram notifications
 

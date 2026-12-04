@@ -1,0 +1,194 @@
+<!doctype html>
+<!--
+  Tadawi Life Tech content admin: Sveltia CMS (https://sveltiacms.app/en/), configured in ./config.yml (read
+  that file's header for signing in and publishing). The same setup as the sbc.om admin. A static page on
+  purpose: the Sveltia docs advise against loading the CMS from an Astro page, whose dev server reloads it on
+  every file change.
+  The version is pinned because Sveltia CMS may change its config or its page between releases. To upgrade,
+  change 0.265 below (and in the $schema line of config.yml) after reading the release notes, then check that
+  the Inbox and Settings items still appear in the sidebar: https://github.com/sveltia/sveltia-cms/releases
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Tadawi Life Tech | Content</title>
+    <link rel="icon" href="/favicon/favicon-light-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/favicon/favicon-light-180.png" />
+    <!-- Inter for English and the interface, Vazirmatn (the site's own) for Arabic and Persian text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Vazirmatn:wght@400..700&display=swap"
+    />
+    <style>
+      /* The CMS's own look, in the Tadawi colours and type. Its styles come after this one and set the same
+         variables on :root, hence the doubled :root:root to win. The whole palette follows --sui-base-hue:
+         226 is the hue of the brand blue #3651ab. */
+      :root:root {
+        --sui-base-hue: 226;
+        --sui-font-family-default: 'Inter', 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --sui-font-weight-bold: 600;
+        --sui-font-size-xxx-large: 24px;
+        --sui-font-size-xx-large: 20px;
+        --sui-font-size-x-large: 18px;
+        --sui-font-size-large: 16px;
+        --sui-font-size-default: 14px;
+        --sui-font-size-small: 12.5px;
+        --sui-menuitem-font-size: 14px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      :root:root[data-theme='light'] {
+        --sui-primary-accent-color: #3651ab;
+        --sui-primary-accent-color-light: #4562c2;
+        --sui-primary-accent-color-dark: #2a4190;
+        --sui-primary-accent-color-text: #3651ab;
+      }
+      :root:root[data-theme='dark'] {
+        --sui-primary-accent-color: #3d5cc6;
+        --sui-primary-accent-color-light: #4c6bd4;
+        --sui-primary-accent-color-dark: #3150b3;
+        --sui-primary-accent-color-text: #93a8f2;
+      }
+      .count {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="https://unpkg.com/@sveltia/cms@0.265/dist/sveltia-cms.js"></script>
+    <script>
+      // Adds three items under the collections in the sidebar. "Inbox" opens /admin/inbox.html (contact
+      // messages, product requests, physician referrals and device registrations, stored by the Cloudflare
+      // Worker in /site-worker) and shows how many are waiting. "Reviews" opens its comments and star ratings
+      // of products and blog posts (the Worker in /comments-worker) and shows how many comments wait for
+      // approval. "Settings" opens the settings of that page: the Telegram bot that announces each new item.
+      // The CMS has no setting for extra sidebar items, so this copies one of its own items to match the look.
+      (() => {
+        const COUNTS = {
+          inbox: { url: 'https://tadawi-site.miladsoft.workers.dev/admin/overview' },
+          reviews: { url: 'https://tadawi-comments-api.miladsoft.workers.dev/admin/overview', method: 'POST' },
+        };
+        // `icon` is a name of the icon font the CMS uses (Material Symbols)
+        const ITEMS = [
+          { key: 'inbox', label: 'Inbox', icon: 'inbox', page: '/admin/inbox.html', counted: 'inbox' },
+          { key: 'reviews', label: 'Reviews', icon: 'reviews', page: '/admin/inbox.html#comments', counted: 'reviews' },
+          { key: 'settings', label: 'Settings', icon: 'settings', page: '/admin/inbox.html#settings' },
+        ];
+        const waiting = {};
+
+        function build(sample, { key, label, icon: name, page }) {
+          const open = (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            location.href = page;
+          };
+          const item = sample.cloneNode(true);
+          item.dataset.tadawiItem = key;
+          item.removeAttribute('id');
+          item.removeAttribute('aria-controls');
+          item.setAttribute('aria-selected', 'false');
+          item.classList.remove('selected', 'current', 'active');
+          item.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+          item.querySelectorAll('[aria-selected]').forEach((el) => el.setAttribute('aria-selected', 'false'));
+          item.querySelectorAll('[role="group"]').forEach((el) => el.remove());
+
+          const icon = item.querySelector('[class*="icon"]');
+          if (icon) icon.textContent = name;
+
+          // The label is the first piece of text that is neither the icon nor the count.
+          const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.nodeValue.trim() || node.parentElement.closest('[class*="icon"], .count')) continue;
+            node.nodeValue = label;
+            break;
+          }
+
+          for (const type of ['click', 'pointerdown', 'mousedown']) item.addEventListener(type, type === 'click' ? open : (e) => e.stopPropagation(), true);
+          item.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && open(e), true);
+          return item;
+        }
+
+        function showCount(item, counted) {
+          const count = item.querySelector('.count');
+          if (!count) return;
+          const shown = counted ? waiting[counted] : null;
+          count.textContent = shown ? String(shown) : '';
+          count.setAttribute('aria-label', shown ? `(${shown} waiting)` : '');
+        }
+
+        function inject() {
+          const sidebar = document.querySelector('nav.primary-sidebar');
+          if (!sidebar) return;
+          // One of the CMS's own items is the pattern; ours go after it, in order
+          const count = [...sidebar.querySelectorAll('.count')].filter((el) => !el.closest('[data-tadawi-item]')).at(-1);
+          const sample = count?.closest('[role="option"], [role="treeitem"]') ?? count?.closest('button');
+          let last = sample;
+          // A line of the CMS's own between the collections and these items, like the ones between collections
+          const line = sidebar.querySelector('[role="separator"]:not([data-tadawi-item])');
+          if (sample && line) {
+            let ours = sidebar.querySelector('[data-tadawi-item="line"]');
+            if (!ours) {
+              ours = line.cloneNode(true);
+              ours.dataset.tadawiItem = 'line';
+              sample.after(ours);
+            }
+            last = ours;
+          }
+          for (const entry of ITEMS) {
+            let item = sidebar.querySelector(`[data-tadawi-item="${entry.key}"]`);
+            if (!item) {
+              if (!last) return;
+              item = build(sample, entry);
+              last.after(item);
+            }
+            showCount(item, entry.counted);
+            last = item;
+          }
+        }
+
+        async function refresh() {
+          let token;
+          try {
+            token = JSON.parse(localStorage.getItem('sveltia-cms.user') ?? '{}').token;
+          } catch {
+            return;
+          }
+          if (!token) return;
+          await Promise.all(
+            Object.entries(COUNTS).map(async ([key, { url, method = 'GET' }]) => {
+              try {
+                const response = await fetch(url, {
+                  method,
+                  headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+                  body: method === 'POST' ? '{}' : undefined,
+                });
+                if (response.ok) waiting[key] = (await response.json()).total;
+              } catch {
+                // The count is a convenience; the inbox page reports real errors.
+              }
+            }),
+          );
+          inject();
+        }
+
+        let queued = false;
+        new MutationObserver(() => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            inject();
+          });
+        }).observe(document.body, { childList: true, subtree: true });
+
+        refresh();
+        setInterval(refresh, 120000);
+        window.addEventListener('focus', refresh);
+      })();
+    </script>
+  </body>
+</html>

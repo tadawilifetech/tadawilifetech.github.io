@@ -1,0 +1,1 @@
+const s="96891235160",a="+968 91235160",n="https://tadawi-assistant-api.miladsoft.workers.dev";function o(t){return`https://api.whatsapp.com/send?phone=${s}&text=${encodeURIComponent(t)}`}export{n as A,s as W,a,o as b};

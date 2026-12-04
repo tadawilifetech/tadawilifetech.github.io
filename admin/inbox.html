@@ -1,0 +1,722 @@
+<!doctype html>
+<!--
+  Tadawi Life Tech admin inbox: what visitors send to tadawilifetech.com. Contact messages, product requests
+  (the cart), patient referrals from physicians and device registrations.
+  "Settings" holds the Telegram bot that announces each new item, the same way as on sbc.om.
+  Everything is stored by the Cloudflare Worker "tadawi-site" (see /site-worker in the repository). Sign-in is
+  the content admin's GitHub sign-in: the Worker answers only people who can push to
+  tadawilifetech/tadawilifetech.github.io.
+  A static page on purpose, beside the content admin at /admin/.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Tadawi Inbox</title>
+    <link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32" />
+    <style>
+      :root {
+        --primary: #3651ab;
+        --primary-dark: #2a4190;
+        --red: #d6353b;
+        --green: #0a7f5a;
+        --wa: #128c4b;
+        --text: #1b2330;
+        --muted: #586579;
+        --border: #dfe6ee;
+        --bg: #eef2f6;
+        --tint: rgba(54, 81, 171, 0.08);
+        --radius: 16px;
+        --shadow: 0 1px 2px rgba(20, 30, 50, 0.04), 0 8px 22px -14px rgba(20, 30, 50, 0.2);
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+      [hidden] { display: none !important; }
+      svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      a { color: var(--primary); }
+
+      /* Top bar */
+      header { position: sticky; top: 0; z-index: 2; background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid var(--border); }
+      .bar, main { width: min(100% - 2rem, 62rem); margin-inline: auto; }
+      .bar { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; }
+      .brand { display: flex; align-items: center; gap: 0.75rem; margin-inline-end: auto; color: var(--text); font-size: 1.0625rem; font-weight: 700; text-decoration: none; }
+      .brand img { height: 28px; width: auto; }
+      .brand span { padding-inline-start: 0.75rem; border-inline-start: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.375rem 0.875rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text); font: inherit; font-size: 0.9375rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+      .btn:hover { border-color: #c5d0de; background: #f7f9fc; }
+      .btn:disabled { opacity: 0.55; cursor: progress; }
+      .btn.primary { border-color: var(--primary); background: var(--primary); color: #fff; }
+      .btn.primary:hover { border-color: var(--primary-dark); background: var(--primary-dark); }
+      .btn.wa { border-color: var(--wa); background: var(--wa); color: #fff; }
+      .btn.wa:hover { border-color: #0b7a42; background: #0b7a42; }
+      .btn.quiet { border-color: transparent; background: none; color: var(--muted); }
+      .btn.quiet:hover { background: var(--tint); color: var(--text); }
+      .btn.danger:hover { background: #fdecec; color: var(--red); }
+      .push { margin-inline-start: auto; }
+
+      main { padding: 1.5rem 0 5rem; }
+      h1 { margin: 0 0 0.25rem; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; }
+      #status { min-height: 1.6em; margin: 0 0 1.25rem; color: var(--muted); }
+      #status[data-state='error'] { color: var(--red); font-weight: 600; }
+
+      /* Sign in */
+      .panel { max-width: 30rem; margin: 3rem auto; padding: 2.25rem; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); text-align: center; }
+      .panel img { height: 40px; width: auto; margin-bottom: 1.25rem; }
+      .panel h2 { margin: 0 0 0.5rem; font-size: 1.375rem; }
+      .panel p { margin: 0 0 1.5rem; color: var(--muted); }
+      .panel details { margin-top: 1.25rem; color: var(--muted); font-size: 0.9375rem; text-align: start; }
+      .panel summary { cursor: pointer; text-align: center; }
+      .panel form { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+      .panel input { flex: 1; min-width: 0; height: 2.5rem; padding: 0 0.875rem; border: 1px solid var(--border); border-radius: 999px; font: inherit; font-size: 0.9375rem; }
+
+      /* Sections */
+      .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+      .tab { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.375rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+      .tab:hover { color: var(--text); }
+      .tab[aria-selected='true'] { border-color: var(--text); background: var(--text); color: #fff; }
+      .badge { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding: 0 0.375rem; border-radius: 999px; background: var(--red); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1; }
+
+      .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+      .search { position: relative; flex: 1 1 16rem; }
+      .search svg { position: absolute; inset-inline-start: 0.875rem; top: 50%; translate: 0 -50%; color: var(--muted); }
+      .search input { width: 100%; height: 2.75rem; padding: 0 1rem 0 2.5rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; font: inherit; }
+      .seg { display: inline-flex; padding: 0.1875rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; }
+      .seg button { min-height: 2.25rem; padding: 0 0.875rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+      .seg button[aria-pressed='true'] { background: var(--tint); color: var(--primary-dark); }
+
+      /* Items */
+      #list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+      .item { display: flex; gap: 1rem; padding: 1.25rem; border: 1px solid transparent; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+      .item.new { border-color: rgba(54, 81, 171, 0.35); }
+      .avatar { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: linear-gradient(130deg, #3651ab, #5b78d6); color: #fff; font-weight: 700; }
+      .item-main { flex: 1; min-width: 0; }
+      .item-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+      .item-name { font-size: 1.0625rem; font-weight: 700; }
+      .pill { display: inline-block; margin-inline-start: 0.5rem; padding: 0.0625rem 0.5rem; border-radius: 999px; background: var(--primary); color: #fff; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 0.15em; }
+      .pill.live { background: var(--green); }
+      .item-date { margin-inline-start: auto; color: var(--muted); font-size: 0.875rem; white-space: nowrap; }
+      .item-title { color: var(--muted); font-weight: 600; }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.5rem 0 0; }
+      .chip { display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; padding: 0.1875rem 0.625rem; border-radius: 999px; background: var(--bg); color: var(--text); font-size: 0.875rem; text-decoration: none; overflow-wrap: anywhere; }
+      a.chip:hover { background: var(--tint); color: var(--primary-dark); }
+      .chip svg { width: 14px; height: 14px; color: var(--muted); }
+      .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem 1.25rem; margin: 0.875rem 0 0; }
+      .facts div { min-width: 0; }
+      .facts dt { color: var(--muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+      .facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: left; }
+      .chip span { unicode-bidi: plaintext; }
+      .body { margin: 0.875rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+
+      /* The products of a request */
+      .lines { margin: 0.875rem 0 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+      .line { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.625rem 0.875rem; }
+      .line + .line { border-top: 1px solid var(--border); }
+      .line-qty { flex: none; min-width: 2.25rem; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+      .line-title { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+      .line-title a { color: var(--text); text-decoration: none; }
+      .line-title a:hover { color: var(--primary); text-decoration: underline; }
+      .line-price { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .line.total { background: var(--bg); }
+      .line.total .line-title, .line.total .line-price { color: var(--text); font-weight: 700; }
+
+      .empty { padding: 3.5rem 1.5rem; border: 1px dashed #c9d3df; border-radius: var(--radius); color: var(--muted); text-align: center; }
+      .empty strong { display: block; margin-bottom: 0.25rem; color: var(--text); font-size: 1.125rem; }
+
+      /* Notification settings */
+      .card { padding: 1.75rem; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+      .card h2 { display: flex; align-items: center; gap: 0.625rem; margin: 0 0 0.25rem; font-size: 1.25rem; }
+      .card h2 .pill { margin: 0; vertical-align: 0; }
+      .card > p { margin: 0; color: var(--muted); }
+      .steps { display: grid; gap: 0; margin: 1.25rem 0 0; padding: 0; list-style: none; counter-reset: step; }
+      .steps > li { position: relative; padding: 1.25rem 0 1.25rem 3.25rem; border-top: 1px solid var(--border); counter-increment: step; }
+      .steps > li::before { content: counter(step); position: absolute; left: 0; top: 1.25rem; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--tint); color: var(--primary-dark); font-weight: 700; }
+      .steps > li.done::before { content: '✓'; background: var(--green); color: #fff; }
+      .steps > li.off { opacity: 0.5; }
+      .steps h3 { margin: 0.25rem 0 0.125rem; font-size: 1.0625rem; }
+      .steps p { margin: 0 0 0.75rem; color: var(--muted); }
+      .steps p strong { color: var(--text); }
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+      .row input[type='password'] { flex: 1 1 16rem; min-width: 0; height: 2.75rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: #fff; font: inherit; }
+      .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+      .checks label { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--border); border-radius: 12px; font-weight: 600; cursor: pointer; }
+      .checks input { width: 1.125rem; height: 1.125rem; accent-color: var(--primary); }
+      #set-status { min-height: 1.6em; margin: 0 0 1.25rem; color: var(--muted); }
+      #set-status[data-state='error'] { color: var(--red); font-weight: 600; }
+      #set-status[data-state='ok'] { color: var(--green); font-weight: 600; }
+
+      @media (max-width: 640px) {
+        .bar .label { display: none; }
+        .brand span { display: none; }
+        .card { padding: 1.25rem; }
+        .steps > li { padding-left: 0; padding-top: 3.75rem; }
+        .item { flex-direction: column; gap: 0.75rem; padding: 1rem; }
+        .item-date { margin-inline-start: 0; }
+        .push { margin-inline-start: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7.500 8 6 8-6" /></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z" /></symbol>
+      <symbol id="i-reply" viewBox="0 0 24 24"><path d="m9 14-5-5 5-5" /><path d="M4 9h10a6 6 0 0 1 6 6v4" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500 9.500 17 19 7.500" /></symbol>
+      <symbol id="i-unread" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.300-6-11a6 6 0 0 1 12 0c0 5.700-6 11-6 11z" /><circle cx="12" cy="10" r="2" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4M4 4v4h4M4 13a8 8 0 0 0 14.500 4M20 20v-4h-4" /></symbol>
+      <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.500-3.500" /></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" /></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z" /><path d="M10 21h4" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6" /></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14" /><path d="m21 3-7 18-4-7-7-4z" /></symbol>
+    </svg>
+
+    <header>
+      <div class="bar">
+        <a class="brand" href="/admin/inbox.html"><img src="/logo-tadawi.svg" alt="Tadawi Life Tech" /><span>Inbox</span></a>
+        <a class="btn quiet" href="/admin/"><svg aria-hidden="true"><use href="#i-edit" /></svg><span class="label">Content admin</span></a>
+        <button class="btn quiet" id="notify" type="button" hidden><svg aria-hidden="true"><use href="#i-bell" /></svg><span class="label">Settings</span></button>
+        <button class="btn quiet" id="refresh" type="button" hidden><svg aria-hidden="true"><use href="#i-refresh" /></svg><span class="label">Refresh</span></button>
+        <button class="btn quiet" id="signout" type="button" hidden><svg aria-hidden="true"><use href="#i-out" /></svg><span class="label">Sign out</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" id="signin-panel" hidden>
+        <img src="/logo-tadawi.svg" alt="Tadawi Life Tech" />
+        <h2>Sign in to the inbox</h2>
+        <p>Use a GitHub account that can edit the Tadawi Life Tech website.</p>
+        <button class="btn primary" id="signin" type="button">Sign in with GitHub</button>
+        <details>
+          <summary>Use an access token instead</summary>
+          <form id="token-form">
+            <input id="token-input" type="password" autocomplete="off" placeholder="GitHub access token" aria-label="GitHub access token" required />
+            <button class="btn" type="submit">Use</button>
+          </form>
+        </details>
+      </section>
+
+      <div id="inbox" hidden>
+        <h1>Inbox</h1>
+        <p id="status" role="status"></p>
+        <div class="tabs" role="tablist" aria-label="Sections" id="tabs"></div>
+        <div class="tools" id="tools">
+          <label class="search"><svg aria-hidden="true"><use href="#i-search" /></svg><input id="search" type="search" placeholder="Search" aria-label="Search this section" /></label>
+          <div class="seg" id="filters"></div>
+        </div>
+        <ul id="list"></ul>
+        <div class="empty" id="empty" hidden><strong id="empty-title"></strong><span id="empty-text"></span></div>
+      </div>
+
+      <div id="settings" hidden>
+        <h1>Settings</h1>
+        <p id="set-status" role="status"></p>
+        <section class="card">
+          <h2>Telegram <span class="pill live" id="tg-on" hidden>On</span></h2>
+          <p>Get a Telegram message each time a visitor sends something to the inbox.</p>
+          <ol class="steps">
+            <li id="tg-step-bot">
+              <h3>Your bot</h3>
+              <div id="tg-bot-new">
+                <p>In Telegram, open <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a>, send <strong>/newbot</strong>, and paste the token it gives you here.</p>
+                <form class="row" id="tg-token-form">
+                  <input id="tg-token" type="password" autocomplete="off" spellcheck="false" placeholder="Bot token" aria-label="Telegram bot token" required />
+                  <button class="btn primary" type="submit">Save</button>
+                </form>
+              </div>
+              <div id="tg-bot-set" hidden>
+                <p>Notifications are sent by <strong id="tg-bot-name"></strong>. The token is stored on the server and is not shown again.</p>
+                <div class="row">
+                  <button class="btn" id="tg-change" type="button">Use another bot</button>
+                  <button class="btn quiet danger" id="tg-remove" type="button"><svg aria-hidden="true"><use href="#i-trash" /></svg><span>Turn off and remove</span></button>
+                </div>
+              </div>
+            </li>
+            <li id="tg-step-chat">
+              <h3>Your Telegram</h3>
+              <p id="tg-chat-text"></p>
+              <div class="row">
+                <a class="btn" id="tg-open" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-link" /></svg><span>Open the bot in Telegram</span></a>
+                <button class="btn primary" id="tg-connect" type="button">Connect</button>
+              </div>
+            </li>
+            <li id="tg-step-events">
+              <h3>Tell me about</h3>
+              <div class="checks" id="tg-events"></div>
+              <button class="btn" id="tg-test" type="button"><svg aria-hidden="true"><use href="#i-send" /></svg><span>Send a test message</span></button>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      // The data comes from the tadawi-site Cloudflare Worker (see /site-worker in the repository).
+      // On the dev server, ?api=http://localhost:8787 points this page at a local `wrangler dev`.
+      const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+      const API = (LOCAL && new URLSearchParams(location.search).get('api')) || 'https://tadawi-site.miladsoft.workers.dev';
+      // The content admin's GitHub sign-in (oauth-worker in the repository)
+      const AUTH = 'https://decap-cms-oauth.miladsoft.workers.dev';
+      const TOKEN_KEY = 'tadawi-inbox-token';
+      const LANGUAGES = { ar: 'Sent from the Arabic site', fa: 'Sent from the Persian site' };
+
+      /** The products of a request, as the Worker stored them. */
+      const lines = (m) => {
+        try {
+          return JSON.parse(m.items || '[]');
+        } catch {
+          return [];
+        }
+      };
+
+      /** The four sections: who sent it, what to show of it, and what to search in. */
+      const SECTIONS = {
+        messages: {
+          label: 'Messages', one: 'message', empty: 'Messages sent from the contact page will appear here.',
+          who: (m) => m.name,
+          phone: (m) => m.phone,
+          title: (m) => m.subject || '',
+          facts: () => [],
+          body: (m) => m.message,
+          text: (m) => `${m.name} ${m.email} ${m.phone} ${m.subject} ${m.message}`,
+          subject: (m) => `Re: ${m.subject || 'your message to Tadawi Life Tech'}`,
+        },
+        orders: {
+          label: 'Product requests', one: 'product request', empty: 'Requests sent from the cart will appear here.',
+          who: (m) => m.name,
+          phone: (m) => m.phone,
+          title: (m) => {
+            const count = lines(m).reduce((sum, line) => sum + line.quantity, 0);
+            return `${count} item${count === 1 ? '' : 's'}${m.total ? ` · about ${m.total}` : ''}`;
+          },
+          facts: () => [],
+          body: (m) => m.note,
+          text: (m) => `${m.name} ${m.phone} ${m.email} ${m.city} ${m.note} ${lines(m).map((line) => line.title).join(' ')}`,
+          subject: () => 'Your product request to Tadawi Life Tech',
+        },
+        referrals: {
+          label: 'Referrals', one: 'referral', empty: 'Patient referrals sent from the Healthcare Professionals page will appear here.',
+          who: (m) => m.patient_name,
+          phone: (m) => m.patient_mobile,
+          title: (m) => [m.doctor && `Referred by ${m.doctor}`, m.clinic].filter(Boolean).join(' · '),
+          facts: (m) => [['Needs', m.services]],
+          body: (m) => m.notes,
+          text: (m) => `${m.patient_name} ${m.patient_mobile} ${m.doctor} ${m.clinic} ${m.services} ${m.notes}`,
+          subject: () => 'Your referral to Tadawi Life Tech',
+        },
+        registrations: {
+          label: 'Device registrations', one: 'registration', empty: 'Devices registered from the Device Registration page will appear here.',
+          who: (m) => m.full_name,
+          phone: (m) => m.mobile,
+          // The model names already start with the brand ("Heyer 20A Pro"): say it once
+          title: (m) => [m.brand && !m.model?.toLowerCase().startsWith(m.brand.toLowerCase()) ? m.brand : '', m.model].filter(Boolean).join(' ') + (m.device_type ? ` · ${m.device_type}` : ''),
+          facts: (m) => [['Serial number', m.serial], ['Purchased', m.purchase_date], ['Born', m.dob], ['Gender', m.gender], ['Height', m.height && `${m.height} cm`], ['Weight', m.weight && `${m.weight} kg`]],
+          body: () => '',
+          text: (m) => `${m.full_name} ${m.mobile} ${m.email} ${m.brand} ${m.model} ${m.device_type} ${m.serial} ${m.city} ${m.country}`,
+          subject: () => 'Your device registration with Tadawi Life Tech',
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const status = $('status');
+      const list = $('list');
+
+      // Already signed in to the content admin? Use that sign-in, so there is no second prompt.
+      const cmsToken = () => {
+        try {
+          return JSON.parse(localStorage.getItem('decap-cms-user') ?? '{}').token ?? null;
+        } catch {
+          return null;
+        }
+      };
+      let token = sessionStorage.getItem(TOKEN_KEY) ?? cmsToken();
+      let section = Object.keys(SECTIONS).includes(location.hash.slice(1)) ? location.hash.slice(1) : 'messages';
+      let items = [];
+      let waiting = {};
+      let filter = 'all';
+      let query = '';
+      // The page shows either the inbox or the notification settings
+      let view = location.hash === '#settings' ? 'settings' : 'inbox';
+
+      const say = (text, state = '') => {
+        status.textContent = text;
+        status.dataset.state = state;
+      };
+
+      const showSignedIn = (signedIn) => {
+        $('signin-panel').hidden = signedIn;
+        $('notify').hidden = $('signout').hidden = !signedIn;
+        $('inbox').hidden = $('refresh').hidden = !signedIn || view !== 'inbox';
+        $('settings').hidden = !signedIn || view !== 'settings';
+        $('notify').replaceChildren(icon(view === 'settings' ? 'back' : 'bell'), el('span', 'label', view === 'settings' ? 'Back to the inbox' : 'Settings'));
+      };
+
+      const signOut = (message = '') => {
+        token = null;
+        sessionStorage.removeItem(TOKEN_KEY);
+        showSignedIn(false);
+        if (message) alert(message);
+      };
+
+      async function api(path, options = {}) {
+        const response = await fetch(API + path, { ...options, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...options.headers } });
+        if (response.status === 401) {
+          signOut('This GitHub account cannot open the inbox. Sign in with an account that can edit the Tadawi Life Tech website.');
+          throw new Error('unauthorized');
+        }
+        // The Worker explains what went wrong in plain words; the settings show that to the editor
+        if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `Request failed (${response.status})`);
+        return response;
+      }
+
+      const el = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+      const icon = (name) => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', `#i-${name}`);
+        svg.setAttribute('aria-hidden', 'true');
+        svg.append(use);
+        return svg;
+      };
+      const button = (tag, className, iconName, label) => {
+        const node = el(tag, className);
+        if (tag === 'button') node.type = 'button';
+        node.append(icon(iconName), el('span', '', label));
+        return node;
+      };
+      const link = (className, iconName, label, href) => {
+        const node = button('a', className, iconName, label);
+        node.href = href;
+        if (/^https?:/.test(href)) Object.assign(node, { target: '_blank', rel: 'noopener noreferrer' });
+        return node;
+      };
+      const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => [...word][0].toUpperCase()).join('') || '?';
+      const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+      const digits = (phone) => phone.replace(/[^\d+]/g, '');
+      // Omani numbers are often written without the country code; WhatsApp needs it
+      const whatsapp = (phone) => {
+        let number = phone.replace(/\D/g, '').replace(/^00/, '');
+        if (number.length === 8) number = `968${number}`;
+        return `https://wa.me/${number}`;
+      };
+
+      /** Run a change on one item, then load the section again. */
+      const act = (control, run) => {
+        control.disabled = true;
+        run().then(load, (error) => {
+          control.disabled = false;
+          if (error.message !== 'unauthorized') say('That did not work. Check your connection and try again.', 'error');
+        });
+      };
+
+      /** The products of a request, with their quantities, prices and the estimated total. */
+      function orderLines(m) {
+        const box = el('div', 'lines');
+        for (const line of lines(m)) {
+          const row = el('div', 'line');
+          const title = el('span', 'line-title');
+          title.dir = 'auto';
+          if (line.url) {
+            const a = Object.assign(el('a', '', line.title), { href: line.url, target: '_blank', rel: 'noopener noreferrer' });
+            title.append(a);
+          } else title.textContent = line.title;
+          row.append(el('span', 'line-qty', `${line.quantity} ×`), title, el('span', 'line-price', line.price || ''));
+          box.append(row);
+        }
+        if (m.total) {
+          const row = el('div', 'line total');
+          row.append(el('span', 'line-qty', ''), el('span', 'line-title', 'Estimated total'), el('span', 'line-price', m.total));
+          box.append(row);
+        }
+        return box;
+      }
+
+      function card(m) {
+        const s = SECTIONS[section];
+        const isNew = !m.read;
+        const who = s.who(m) || 'No name';
+        const phone = s.phone(m) || '';
+        const item = el('li', isNew ? 'item new' : 'item');
+        const main = el('div', 'item-main');
+
+        const head = el('div', 'item-head');
+        const name = el('span', 'item-name', who);
+        name.dir = 'auto';
+        if (isNew) name.append(el('span', 'pill', 'New'));
+        const date = el('time', 'item-date', dateFormat.format(new Date(m.created_at)));
+        date.dateTime = m.created_at;
+        head.append(name, date);
+        main.append(head);
+
+        const title = s.title(m);
+        if (title) Object.assign(main.appendChild(el('div', 'item-title', title)), { dir: 'auto' });
+
+        const chips = el('div', 'chips');
+        if (phone) chips.append(link('chip', 'phone', phone, `tel:${digits(phone)}`));
+        if (m.email) chips.append(link('chip', 'mail', m.email, `mailto:${m.email}`));
+        const place = [m.city, m.country].filter(Boolean).join(', ');
+        if (place) chips.append(button('span', 'chip', 'pin', place));
+        if (LANGUAGES[m.lang]) chips.append(el('span', 'chip', LANGUAGES[m.lang]));
+        if (chips.children.length) main.append(chips);
+
+        if (section === 'orders') main.append(orderLines(m));
+
+        const facts = s.facts(m).filter(([, value]) => value);
+        if (facts.length) {
+          const dl = el('dl', 'facts');
+          for (const [key, value] of facts) {
+            const row = el('div');
+            const dd = el('dd', '', value);
+            row.append(el('dt', '', key), dd);
+            dl.append(row);
+          }
+          main.append(dl);
+        }
+
+        const text = s.body(m);
+        if (text) Object.assign(main.appendChild(el('p', 'body', text)), { dir: 'auto' });
+
+        const actions = el('div', 'actions');
+        if (phone) actions.append(link('btn wa', 'chat', 'WhatsApp', whatsapp(phone)));
+        if (m.email) actions.append(link(phone ? 'btn' : 'btn primary', 'reply', 'Email', `mailto:${m.email}?subject=${encodeURIComponent(s.subject(m))}`));
+        const toggle = button('button', 'btn', isNew ? 'check' : 'unread', isNew ? 'Mark as read' : 'Mark as unread');
+        toggle.addEventListener('click', () => act(toggle, () => api(`/admin/${section}/${m.id}`, { method: 'PATCH', body: JSON.stringify({ read: isNew }) })));
+        actions.append(toggle);
+        const remove = button('button', 'btn quiet danger push', 'trash', 'Delete');
+        remove.addEventListener('click', () => {
+          if (!confirm(`Delete this ${s.one} from ${who}? This cannot be undone.`)) return;
+          act(remove, () => api(`/admin/${section}/${m.id}`, { method: 'DELETE' }));
+        });
+        actions.append(remove);
+        main.append(actions);
+
+        item.append(el('span', 'avatar', initials(who)), main);
+        return item;
+      }
+
+      function renderTabs() {
+        $('tabs').replaceChildren(...Object.entries(SECTIONS).map(([key, s]) => {
+          const tab = el('button', 'tab', s.label);
+          tab.type = 'button';
+          tab.setAttribute('role', 'tab');
+          tab.setAttribute('aria-selected', String(key === section));
+          if (waiting[key]) tab.append(el('span', 'badge', String(waiting[key])));
+          tab.addEventListener('click', () => {
+            section = key;
+            history.replaceState(null, '', `#${key}`);
+            filter = 'all';
+            query = $('search').value = '';
+            items = [];
+            list.replaceChildren();
+            renderTabs();
+            load();
+          });
+          return tab;
+        }));
+        $('filters').replaceChildren(...Object.entries({ all: 'All', waiting: 'New' }).map(([key, label]) => {
+          const b = el('button', '', label);
+          b.type = 'button';
+          b.setAttribute('aria-pressed', String(key === filter));
+          b.addEventListener('click', () => {
+            filter = key;
+            renderTabs();
+            render();
+          });
+          return b;
+        }));
+      }
+
+      function render() {
+        const s = SECTIONS[section];
+        const fresh = items.filter((m) => !m.read).length;
+        say(items.length ? `${items.length} ${s.one}${items.length > 1 ? 's' : ''} · ${fresh} new` : '');
+        $('tools').hidden = !items.length;
+
+        const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+        const shown = items.filter((m) => {
+          if (filter === 'waiting' && m.read) return false;
+          const text = s.text(m).toLowerCase();
+          return words.every((word) => text.includes(word));
+        });
+        list.replaceChildren(...shown.map(card));
+
+        $('empty').hidden = shown.length > 0;
+        if (!shown.length) {
+          $('empty-title').textContent = items.length ? 'Nothing to show' : `No ${s.one}s yet`;
+          $('empty-text').textContent = items.length ? 'Nothing matches this search or filter.' : s.empty;
+        }
+      }
+
+      async function load() {
+        if (!token) return showSignedIn(false);
+        showSignedIn(true);
+        if (view === 'settings') return loadSettings();
+        renderTabs();
+        if (!items.length) say('Loading…');
+        const asked = section;
+        try {
+          const [overview, page] = await Promise.all([api('/admin/overview').then((r) => r.json()), api(`/admin/${asked}`).then((r) => r.json())]);
+          if (asked !== section) return; // Another section was opened meanwhile
+          waiting = overview.waiting;
+          items = page.items;
+          renderTabs();
+          render();
+        } catch (error) {
+          if (error.message !== 'unauthorized') say('Could not load the inbox. Check your connection and press Refresh.', 'error');
+        }
+      }
+
+      /* ---------- Notification settings: the Telegram bot ---------- */
+
+      const setSay = (text, state = '') => {
+        $('set-status').textContent = text;
+        $('set-status').dataset.state = state;
+      };
+      let changingBot = false;
+
+      function renderSettings(t) {
+        const hasBot = Boolean(t.bot);
+        const connected = Boolean(t.chat);
+        $('tg-on').hidden = !connected;
+
+        $('tg-step-bot').classList.toggle('done', hasBot);
+        $('tg-bot-new').hidden = hasBot && !changingBot;
+        $('tg-bot-set').hidden = !hasBot || changingBot;
+        $('tg-bot-name').textContent = hasBot ? `@${t.bot}` : '';
+
+        $('tg-step-chat').classList.toggle('done', connected);
+        $('tg-step-chat').classList.toggle('off', !hasBot);
+        $('tg-chat-text').replaceChildren(...(connected
+          ? ['Notifications go to ', el('strong', '', t.chat), '. To send them to another account, open the bot from that account, press Start, then press Connect.']
+          : ['Open the bot with this button, press ', el('strong', '', 'Start'), ' in Telegram, then come back here and press Connect.']));
+        if (t.link) $('tg-open').href = t.link;
+        else $('tg-open').removeAttribute('href');
+        $('tg-connect').disabled = !hasBot;
+        $('tg-connect').textContent = connected ? 'Connect again' : 'Connect';
+        $('tg-connect').className = connected ? 'btn' : 'btn primary';
+
+        $('tg-step-events').classList.toggle('off', !connected);
+        $('tg-test').disabled = !connected;
+        $('tg-events').replaceChildren(...Object.entries(SECTIONS).map(([key, s]) => {
+          const label = el('label');
+          const box = Object.assign(el('input'), { type: 'checkbox', value: key, checked: t.events.includes(key) });
+          box.addEventListener('change', () => {
+            const events = [...$('tg-events').querySelectorAll('input:checked')].map((input) => input.value);
+            saveSettings(box, '/admin/settings/telegram', { method: 'POST', body: JSON.stringify({ events }) }, 'Saved.');
+          });
+          label.append(box, s.label);
+          return label;
+        }));
+      }
+
+      /** Send a change of the settings, show the result, and say how it went. */
+      async function saveSettings(control, path, options, done) {
+        control.disabled = true;
+        setSay('Working…');
+        try {
+          const result = await (await api(path, options)).json();
+          if (result.telegram) renderSettings(result.telegram);
+          setSay(done, 'ok');
+          return true;
+        } catch (error) {
+          if (error.message !== 'unauthorized') setSay(error.message.startsWith('Request failed') || error instanceof TypeError ? 'That did not work. Check your connection and try again.' : error.message, 'error');
+          return false;
+        } finally {
+          control.disabled = false;
+        }
+      }
+
+      async function loadSettings() {
+        setSay('Loading…');
+        try {
+          const settings = await (await api('/admin/settings')).json();
+          renderSettings(settings.telegram);
+          setSay('');
+        } catch (error) {
+          if (error.message !== 'unauthorized') setSay('Could not load the settings. Check your connection and open this page again.', 'error');
+        }
+      }
+
+      $('notify').addEventListener('click', () => {
+        view = view === 'settings' ? 'inbox' : 'settings';
+        history.replaceState(null, '', view === 'settings' ? '#settings' : `#${section}`);
+        load();
+      });
+      $('tg-token-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const saved = await saveSettings(event.submitter ?? $('tg-token'), '/admin/settings/telegram', { method: 'POST', body: JSON.stringify({ token: $('tg-token').value }) }, 'Bot saved. Now connect your Telegram.');
+        if (!saved) return;
+        $('tg-token').value = '';
+        changingBot = false;
+        $('tg-bot-new').hidden = true;
+        $('tg-bot-set').hidden = false;
+      });
+      $('tg-change').addEventListener('click', () => {
+        changingBot = true;
+        $('tg-bot-new').hidden = false;
+        $('tg-bot-set').hidden = true;
+        $('tg-token').focus();
+      });
+      $('tg-remove').addEventListener('click', () => {
+        if (!confirm('Turn off Telegram notifications and remove the bot token?')) return;
+        saveSettings($('tg-remove'), '/admin/settings/telegram', { method: 'DELETE' }, 'Telegram notifications are off.');
+      });
+      $('tg-connect').addEventListener('click', () => saveSettings($('tg-connect'), '/admin/settings/telegram/connect', { method: 'POST' }, 'Connected. The bot has sent you a message in Telegram.'));
+      $('tg-test').addEventListener('click', () => saveSettings($('tg-test'), '/admin/settings/telegram/test', { method: 'POST' }, 'Test message sent. Check Telegram.'));
+
+      // GitHub sign-in in a popup, using the same handshake as the content admin.
+      function signIn() {
+        const popup = window.open(`${AUTH}/auth?provider=github&site_id=${encodeURIComponent(location.hostname)}&scope=repo,user`, 'tadawi-auth', 'width=600,height=700');
+        if (!popup) return alert('Allow pop-ups for this page, then press Sign in again.');
+        const onMessage = (event) => {
+          if (event.origin !== new URL(AUTH).origin || typeof event.data !== 'string') return;
+          if (event.data === 'authorizing:github') return popup.postMessage(event.data, event.origin);
+          const match = event.data.match(/^authorization:github:(success|error):(.*)$/s);
+          if (!match) return;
+          window.removeEventListener('message', onMessage);
+          popup.close();
+          try {
+            const result = JSON.parse(match[2]);
+            if (match[1] !== 'success' || !result.token) throw new Error();
+            useToken(result.token);
+          } catch {
+            alert('GitHub sign-in did not finish. Please try again.');
+          }
+        };
+        window.addEventListener('message', onMessage);
+      }
+      function useToken(value) {
+        token = value;
+        sessionStorage.setItem(TOKEN_KEY, token);
+        load();
+      }
+
+      $('search').addEventListener('input', (event) => {
+        query = event.target.value;
+        render();
+      });
+      $('signin').addEventListener('click', signIn);
+      $('token-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        useToken($('token-input').value.trim());
+        $('token-input').value = '';
+      });
+      $('signout').addEventListener('click', () => signOut());
+      $('refresh').addEventListener('click', load);
+      load();
+    </script>
+  </body>
+</html>

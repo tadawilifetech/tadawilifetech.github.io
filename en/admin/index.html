@@ -141,4 +141,29 @@
 					padding: 1.25rem;
 				}
 			}
-		</style><link rel="stylesheet" href="/_astro/_page_.DVPLgpM3.css"><script type="module" src="/_astro/page.Z8IJTFqj.js"></script></head> <body data-site-href="/en/" data-cms-bundle-url="/_astro/decap-cms-app.BS8CYM9J.js" data-no-swup> <noscript> <div class="noscript">JavaScript is required to load the CMS.</div> </noscript> <script type="module" src="/_astro/AdminShell.astro_astro_type_script_index_0_lang.BBkfdJbW.js"></script> </body> </html>
+
+			/* The way to the inbox (public/admin/inbox.html): visitors' messages and requests, Telegram settings */
+			.inbox-link {
+				position: fixed;
+				inset-inline-end: 1.25rem;
+				bottom: 1.25rem;
+				z-index: 400;
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				height: 2.75rem;
+				padding: 0 1.1rem;
+				border-radius: 999px;
+				background: #3651ab;
+				color: #fff;
+				font: 600 0.95rem/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+				text-decoration: none;
+				box-shadow: 0 8px 24px rgb(54 81 171 / 0.35);
+				transition: background 0.15s ease;
+			}
+			.inbox-link:hover { background: #2a4190; }
+			.inbox-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+			body.auth .inbox-link { display: none; }
+		</style><link rel="stylesheet" href="/_astro/_page_.BxkzioL_.css"><script type="module" src="/_astro/page.Z8IJTFqj.js"></script></head> <body data-site-href="/en/" data-cms-bundle-url="/_astro/decap-cms-app.BS8CYM9J.js" data-no-swup> <a href="/admin/inbox.html" class="inbox-link" title="Messages, product requests, referrals, device registrations and Telegram settings"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4M4 13l2.5-7h11L20 13v5H4z"></path></svg>
+Inbox
+</a> <noscript> <div class="noscript">JavaScript is required to load the CMS.</div> </noscript> <script type="module" src="/_astro/AdminShell.astro_astro_type_script_index_0_lang.BBkfdJbW.js"></script> </body> </html>

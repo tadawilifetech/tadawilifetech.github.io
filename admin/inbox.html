@@ -556,7 +556,8 @@
         main.append(head);
 
         const title = s.title(m);
-        if (title) Object.assign(main.appendChild(el('div', 'item-title', title)), { dir: 'auto' });
+        // The direction goes on the text, not the line, so an Arabic or Persian subject stays under the name
+        if (title) main.appendChild(el('div', 'item-title')).append(Object.assign(el('span', '', title), { dir: 'auto' }));
 
         const chips = el('div', 'chips');
         if (phone) chips.append(link('chip', 'phone', phone, `tel:${digits(phone)}`));
@@ -621,8 +622,7 @@
         main.append(head);
 
         const title = el('div', 'item-title');
-        title.dir = 'auto';
-        title.append(pageLink('', m.page));
+        title.append(Object.assign(pageLink('', m.page), { dir: 'auto' }));
         main.append(title);
 
         const chips = el('div', 'chips');

@@ -1,10 +1,12 @@
 <!doctype html>
 <!--
   Tadawi Life Tech admin inbox: what visitors send to tadawilifetech.com. Contact messages, product requests
-  (the cart), patient referrals from physicians and device registrations.
+  (the cart), patient referrals from physicians and device registrations, then the comments (shown on the site
+  once approved here) and star ratings of products and blog posts.
   "Settings" holds the Telegram bot that announces each new item, the same way as on sbc.om.
-  Everything is stored by the Cloudflare Worker "tadawi-site" (see /site-worker in the repository). Sign-in is
-  the content admin's GitHub sign-in: the Worker answers only people who can push to
+  Messages, requests, referrals and registrations are stored by the Cloudflare Worker "tadawi-site" (see
+  /site-worker in the repository); comments and ratings by "tadawi-comments-api" (/comments-worker). Sign-in
+  is the content admin's GitHub sign-in: both Workers answer only people who can push to
   tadawilifetech/tadawilifetech.github.io.
   A static page on purpose, beside the content admin at /admin/.
 -->
@@ -15,6 +17,10 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>Tadawi Inbox</title>
     <link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32" />
+    <!-- The content admin's type: Inter, with Vazirmatn (the site's own) for Arabic and Persian text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Vazirmatn:wght@400..700&display=swap" />
     <style>
       :root {
         --primary: #3651ab;
@@ -31,7 +37,7 @@
         --shadow: 0 1px 2px rgba(20, 30, 50, 0.04), 0 8px 22px -14px rgba(20, 30, 50, 0.2);
       }
       * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 'Inter', 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
       [hidden] { display: none !important; }
       svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
       :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -123,6 +129,20 @@
       .line.total { background: var(--bg); }
       .line.total .line-title, .line.total .line-price { color: var(--text); font-weight: 700; }
 
+      /* Comments and ratings */
+      .item-title a, .item-name a { color: inherit; text-decoration: none; }
+      .item-title a:hover, .item-name a:hover { color: var(--primary); text-decoration: underline; }
+      .avatar.score { background: #fff4dc; color: #8a5a00; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+      .stars { position: relative; display: inline-block; color: #d6dde7; font-size: 1.0625rem; letter-spacing: 0.08em; line-height: 1; }
+      .stars::before { content: '★★★★★'; position: absolute; inset: 0 auto 0 0; width: var(--fill); overflow: hidden; color: #f2a516; white-space: nowrap; }
+      .rating-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.625rem; color: var(--muted); font-size: 0.875rem; }
+      .rating-line strong { color: var(--text); font-size: 1rem; font-variant-numeric: tabular-nums; }
+      .dist { display: grid; gap: 0.3125rem; max-width: 28rem; margin-top: 0.875rem; }
+      .dist-row { display: grid; grid-template-columns: 2.5rem 1fr 2.25rem; align-items: center; gap: 0.625rem; color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+      .dist-row span:last-child { text-align: end; }
+      .dist-bar { height: 0.5rem; border-radius: 999px; background: var(--bg); overflow: hidden; }
+      .dist-bar i { display: block; height: 100%; border-radius: inherit; background: #f2a516; }
+
       .empty { padding: 3.5rem 1.5rem; border: 1px dashed #c9d3df; border-radius: var(--radius); color: var(--muted); text-align: center; }
       .empty strong { display: block; margin-bottom: 0.25rem; color: var(--text); font-size: 1.125rem; }
 
@@ -165,6 +185,7 @@
       <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z" /></symbol>
       <symbol id="i-reply" viewBox="0 0 24 24"><path d="m9 14-5-5 5-5" /><path d="M4 9h10a6 6 0 0 1 6 6v4" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.95 6.75 19.7l1-5.85L3.5 9.7l5.9-.9z" /></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500 9.500 17 19 7.500" /></symbol>
       <symbol id="i-unread" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /></symbol>
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></symbol>
@@ -263,6 +284,9 @@
       // On the dev server, ?api=http://localhost:8787 points this page at a local `wrangler dev`.
       const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
       const API = (LOCAL && new URLSearchParams(location.search).get('api')) || 'https://tadawi-site.miladsoft.workers.dev';
+      // Comments and ratings come from the tadawi-comments-api Worker (comments-worker in the repository), with
+      // the same sign-in. On the dev server, ?reviews=http://localhost:8788 points at a local `wrangler dev`.
+      const REVIEWS_API = (LOCAL && new URLSearchParams(location.search).get('reviews')) || 'https://tadawi-comments-api.miladsoft.workers.dev';
       // The content admin's GitHub sign-in (oauth-worker in the repository)
       const AUTH = 'https://decap-cms-oauth.miladsoft.workers.dev';
       const TOKEN_KEY = 'tadawi-inbox-token';
@@ -323,19 +347,81 @@
           text: (m) => `${m.full_name} ${m.mobile} ${m.email} ${m.brand} ${m.model} ${m.device_type} ${m.serial} ${m.city} ${m.country}`,
           subject: () => 'Your device registration with Tadawi Life Tech',
         },
+        // The next two come from the comments Worker (REVIEWS_API) and have cards of their own
+        comments: {
+          label: 'Comments', one: 'comment', empty: 'Comments on products and blog posts will appear here. A comment is shown on the site once you approve it.',
+          waitingLabel: 'Waiting',
+          fetch: async () => {
+            const [response] = await Promise.all([reviews('/admin/comments/all'), loadTitles()]);
+            // "read" is what the list calls handled: here, approved and on the site
+            return (await response.json()).data.map((c) => ({ ...c, created_at: c.createdAt, read: c.approved === 1, page: pageOf(c.postType, c.postSlug) }));
+          },
+          card: commentCard,
+          summary: (items) => {
+            const waiting = items.filter((m) => !m.read).length;
+            return `${items.length} comment${items.length === 1 ? '' : 's'} · ${waiting} waiting for approval`;
+          },
+          text: (m) => `${m.author} ${m.body} ${m.page.title} ${m.postSlug}`,
+        },
+        ratings: {
+          label: 'Ratings', one: 'rating', empty: 'Star ratings of products and blog posts will appear here.',
+          announce: false, // Star ratings are not sent to Telegram
+          filters: false,
+          fetch: async () => {
+            const [response] = await Promise.all([reviews('/admin/ratings'), loadTitles()]);
+            return (await response.json()).data.map((r) => ({ ...r, id: `${r.postType}:${r.postSlug}`, created_at: r.lastAt, read: true, page: pageOf(r.postType, r.postSlug) }));
+          },
+          card: ratingCard,
+          summary: (items) => {
+            const count = items.reduce((sum, r) => sum + r.count, 0);
+            const average = count ? items.reduce((sum, r) => sum + r.average * r.count, 0) / count : 0;
+            return `${count} rating${count === 1 ? '' : 's'} on ${items.length} page${items.length === 1 ? '' : 's'} · ${average.toFixed(1)} average`;
+          },
+          text: (m) => `${m.page.title} ${m.postSlug}`,
+        },
+      };
+
+      /** Product and blog post names, from the site's own index (/assistant-kb/<lang>.json), by page address. */
+      let titles = null;
+      async function loadTitles() {
+        if (titles) return;
+        const found = new Map();
+        await Promise.all(['en', 'ar', 'fa'].map(async (lang) => {
+          try {
+            const index = await (await fetch(`/assistant-kb/${lang}.json`)).json();
+            for (const page of [...(index.products ?? []), ...(index.articles ?? [])]) if (page.url && page.title) found.set(page.url, page.title);
+          } catch {
+            // Without names the pages show their address instead
+          }
+        }));
+        titles = found;
+      }
+
+      const PAGE_LANGUAGES = { en: 'English page', ar: 'Arabic page', fa: 'Persian page' };
+      /** The page a comment or rating is on. The key is "<name>" (English), "<name>/indexar" or "<name>/indexfa". */
+      const pageOf = (postType, postSlug) => {
+        const [name, file = ''] = String(postSlug).split('/');
+        const lang = file === 'indexar' ? 'ar' : file === 'indexfa' ? 'fa' : 'en';
+        const url = `/${lang}/${postType === 'product' ? 'products' : 'posts'}/${name}/`;
+        return { lang, url, kind: postType === 'product' ? 'Product' : 'Blog post', title: titles?.get(url) || name.replace(/-/g, ' ') };
       };
 
       const $ = (id) => document.getElementById(id);
       const status = $('status');
       const list = $('list');
 
-      // Already signed in to the content admin? Use that sign-in, so there is no second prompt.
+      // Already signed in to the content admin (Sveltia CMS, or the Decap CMS it replaced)? Use that sign-in,
+      // so there is no second prompt.
       const cmsToken = () => {
-        try {
-          return JSON.parse(localStorage.getItem('decap-cms-user') ?? '{}').token ?? null;
-        } catch {
-          return null;
+        for (const key of ['sveltia-cms.user', 'decap-cms-user']) {
+          try {
+            const token = JSON.parse(localStorage.getItem(key) ?? '{}').token;
+            if (token) return token;
+          } catch {
+            // Not signed in with that one
+          }
         }
+        return null;
       };
       let token = sessionStorage.getItem(TOKEN_KEY) ?? cmsToken();
       let section = Object.keys(SECTIONS).includes(location.hash.slice(1)) ? location.hash.slice(1) : 'messages';
@@ -373,6 +459,14 @@
           throw new Error('unauthorized');
         }
         // The Worker explains what went wrong in plain words; the settings show that to the editor
+        if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `Request failed (${response.status})`);
+        return response;
+      }
+
+      /** The comments Worker: POST with a JSON body. Its refusal only affects Comments and Ratings, not the rest. */
+      async function reviews(path, body = {}) {
+        const response = await fetch(REVIEWS_API + path, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        if (response.status === 401) throw new Error('reviews-unauthorized');
         if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || `Request failed (${response.status})`);
         return response;
       }
@@ -507,6 +601,96 @@
         return item;
       }
 
+      /** A link to a page of the site, opening in a new tab. */
+      const pageLink = (className, page) => Object.assign(el('a', className, page.title), { href: new URL(page.url, location.origin).href, target: '_blank', rel: 'noopener noreferrer' });
+
+      /** A comment: who wrote it, on which page, and whether it is on the site. */
+      function commentCard(m) {
+        const waiting = !m.read;
+        const who = m.author || 'No name';
+        const item = el('li', waiting ? 'item new' : 'item');
+        const main = el('div', 'item-main');
+
+        const head = el('div', 'item-head');
+        const name = el('span', 'item-name', who);
+        name.dir = 'auto';
+        name.append(waiting ? el('span', 'pill', 'Waiting for approval') : el('span', 'pill live', 'On the site'));
+        const date = el('time', 'item-date', dateFormat.format(new Date(m.created_at)));
+        date.dateTime = m.created_at;
+        head.append(name, date);
+        main.append(head);
+
+        const title = el('div', 'item-title');
+        title.dir = 'auto';
+        title.append(pageLink('', m.page));
+        main.append(title);
+
+        const chips = el('div', 'chips');
+        chips.append(el('span', 'chip', m.page.kind), el('span', 'chip', PAGE_LANGUAGES[m.page.lang]));
+        main.append(chips);
+
+        Object.assign(main.appendChild(el('p', 'body', m.body)), { dir: 'auto' });
+
+        const actions = el('div', 'actions');
+        const toggle = button('button', waiting ? 'btn primary' : 'btn', waiting ? 'check' : 'unread', waiting ? 'Approve and show on the site' : 'Take off the site');
+        toggle.addEventListener('click', () => act(toggle, () => reviews(waiting ? '/admin/comments/approve' : '/admin/comments/unapprove', { id: m.id })));
+        actions.append(toggle, link('btn quiet', 'link', 'View page', new URL(m.page.url, location.origin).href));
+        const remove = button('button', 'btn quiet danger push', 'trash', 'Delete');
+        remove.addEventListener('click', () => {
+          if (!confirm(`Delete this comment from ${who}? This cannot be undone.`)) return;
+          act(remove, () => reviews('/admin/comments/reject', { id: m.id }));
+        });
+        actions.append(remove);
+        main.append(actions);
+
+        item.append(el('span', 'avatar', initials(who)), main);
+        return item;
+      }
+
+      /** The star ratings of one page: the average, how many, and how many of each star. */
+      function ratingCard(r) {
+        const item = el('li', 'item');
+        const main = el('div', 'item-main');
+
+        const head = el('div', 'item-head');
+        const name = el('span', 'item-name');
+        name.dir = 'auto';
+        name.append(pageLink('', r.page));
+        const date = el('time', 'item-date', `Last rated ${dateFormat.format(new Date(r.created_at))}`);
+        date.dateTime = r.created_at;
+        head.append(name, date);
+        main.append(head);
+
+        const chips = el('div', 'chips');
+        chips.append(el('span', 'chip', r.page.kind), el('span', 'chip', PAGE_LANGUAGES[r.page.lang]));
+        main.append(chips);
+
+        const line = el('div', 'rating-line');
+        const stars = el('span', 'stars', '★★★★★');
+        stars.style.setProperty('--fill', `${(r.average / 5) * 100}%`);
+        stars.setAttribute('role', 'img');
+        stars.setAttribute('aria-label', `${r.average} out of 5`);
+        line.append(stars, el('strong', '', r.average.toFixed(1)), el('span', '', `${r.count} rating${r.count === 1 ? '' : 's'}`));
+        main.append(line);
+
+        const dist = el('div', 'dist');
+        for (const star of [5, 4, 3, 2, 1]) {
+          const n = r.stars[star] ?? 0;
+          const bar = el('span', 'dist-bar');
+          const fill = el('i');
+          fill.style.width = `${r.count ? (n / r.count) * 100 : 0}%`;
+          bar.append(fill);
+          const row = el('div', 'dist-row');
+          row.setAttribute('aria-label', `${star} stars: ${n}`);
+          row.append(el('span', '', `${star} ★`), bar, el('span', '', String(n)));
+          dist.append(row);
+        }
+        main.append(dist);
+
+        item.append(el('span', 'avatar score', r.average.toFixed(1)), main);
+        return item;
+      }
+
       function renderTabs() {
         $('tabs').replaceChildren(...Object.entries(SECTIONS).map(([key, s]) => {
           const tab = el('button', 'tab', s.label);
@@ -526,7 +710,9 @@
           });
           return tab;
         }));
-        $('filters').replaceChildren(...Object.entries({ all: 'All', waiting: 'New' }).map(([key, label]) => {
+        const current = SECTIONS[section];
+        $('filters').hidden = current.filters === false;
+        $('filters').replaceChildren(...Object.entries({ all: 'All', waiting: current.waitingLabel ?? 'New' }).map(([key, label]) => {
           const b = el('button', '', label);
           b.type = 'button';
           b.setAttribute('aria-pressed', String(key === filter));
@@ -542,7 +728,7 @@
       function render() {
         const s = SECTIONS[section];
         const fresh = items.filter((m) => !m.read).length;
-        say(items.length ? `${items.length} ${s.one}${items.length > 1 ? 's' : ''} · ${fresh} new` : '');
+        say(items.length ? (s.summary ? s.summary(items) : `${items.length} ${s.one}${items.length > 1 ? 's' : ''} · ${fresh} new`) : '');
         $('tools').hidden = !items.length;
 
         const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -551,7 +737,7 @@
           const text = s.text(m).toLowerCase();
           return words.every((word) => text.includes(word));
         });
-        list.replaceChildren(...shown.map(card));
+        list.replaceChildren(...shown.map((m) => (s.card ?? card)(m)));
 
         $('empty').hidden = shown.length > 0;
         if (!shown.length) {
@@ -567,15 +753,22 @@
         renderTabs();
         if (!items.length) say('Loading…');
         const asked = section;
+        const s = SECTIONS[asked];
         try {
-          const [overview, page] = await Promise.all([api('/admin/overview').then((r) => r.json()), api(`/admin/${asked}`).then((r) => r.json())]);
+          const [overview, reviewsOverview, page] = await Promise.all([
+            api('/admin/overview').then((r) => r.json()),
+            // How many comments wait; if the comments Worker cannot answer, the rest of the inbox still works
+            reviews('/admin/overview').then((r) => r.json(), () => ({ waiting: {} })),
+            s.fetch ? s.fetch() : api(`/admin/${asked}`).then((r) => r.json()).then((p) => p.items),
+          ]);
           if (asked !== section) return; // Another section was opened meanwhile
-          waiting = overview.waiting;
-          items = page.items;
+          waiting = { ...overview.waiting, ...reviewsOverview.waiting };
+          items = page;
           renderTabs();
           render();
         } catch (error) {
-          if (error.message !== 'unauthorized') say('Could not load the inbox. Check your connection and press Refresh.', 'error');
+          if (error.message === 'reviews-unauthorized') say('Comments and ratings could not be opened with this sign-in. Sign out, sign in again with GitHub, and press Refresh.', 'error');
+          else if (error.message !== 'unauthorized') say('Could not load the inbox. Check your connection and press Refresh.', 'error');
         }
       }
 
@@ -610,7 +803,7 @@
 
         $('tg-step-events').classList.toggle('off', !connected);
         $('tg-test').disabled = !connected;
-        $('tg-events').replaceChildren(...Object.entries(SECTIONS).map(([key, s]) => {
+        $('tg-events').replaceChildren(...Object.entries(SECTIONS).filter(([, s]) => s.announce !== false).map(([key, s]) => {
           const label = el('label');
           const box = Object.assign(el('input'), { type: 'checkbox', value: key, checked: t.events.includes(key) });
           box.addEventListener('change', () => {

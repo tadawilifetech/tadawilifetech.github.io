@@ -1,169 +1,194 @@
-<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><link href="/admin/config.yml" type="text/yaml" rel="cms-config-url"><link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32"><link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png"><link rel="shortcut icon" href="/favicon.ico"><title>Content Manager</title><style>
-			:root {
-				color-scheme: light;
-				font-family: "Roboto", "Segoe UI", sans-serif;
-				background: #f5f7fb;
-				color: #111827;
-			}
-			body { margin: 0; min-height: 100vh; }
+<!doctype html>
+<!--
+  Tadawi Life Tech content admin: Sveltia CMS (https://sveltiacms.app/en/), configured in ./config.yml (read
+  that file's header for signing in and publishing). The same setup as the sbc.om admin. A static page on
+  purpose: the Sveltia docs advise against loading the CMS from an Astro page, whose dev server reloads it on
+  every file change.
+  The version is pinned because Sveltia CMS may change its config or its page between releases. To upgrade,
+  change 0.265 below (and in the $schema line of config.yml) after reading the release notes, then check that
+  the Inbox and Settings items still appear in the sidebar: https://github.com/sveltia/sveltia-cms/releases
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Tadawi Life Tech | Content</title>
+    <link rel="icon" href="/favicon/favicon-light-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/favicon/favicon-light-180.png" />
+    <!-- Inter for English and the interface, Vazirmatn (the site's own) for Arabic and Persian text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Vazirmatn:wght@400..700&display=swap"
+    />
+    <style>
+      /* The CMS's own look, in the Tadawi colours and type. Its styles come after this one and set the same
+         variables on :root, hence the doubled :root:root to win. The whole palette follows --sui-base-hue:
+         226 is the hue of the brand blue #3651ab. */
+      :root:root {
+        --sui-base-hue: 226;
+        --sui-font-family-default: 'Inter', 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --sui-font-weight-bold: 600;
+        --sui-font-size-xxx-large: 24px;
+        --sui-font-size-xx-large: 20px;
+        --sui-font-size-x-large: 18px;
+        --sui-font-size-large: 16px;
+        --sui-font-size-default: 14px;
+        --sui-font-size-small: 12.5px;
+        --sui-menuitem-font-size: 14px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      :root:root[data-theme='light'] {
+        --sui-primary-accent-color: #3651ab;
+        --sui-primary-accent-color-light: #4562c2;
+        --sui-primary-accent-color-dark: #2a4190;
+        --sui-primary-accent-color-text: #3651ab;
+      }
+      :root:root[data-theme='dark'] {
+        --sui-primary-accent-color: #3d5cc6;
+        --sui-primary-accent-color-light: #4c6bd4;
+        --sui-primary-accent-color-dark: #3150b3;
+        --sui-primary-accent-color-text: #93a8f2;
+      }
+      .count {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <script src="https://unpkg.com/@sveltia/cms@0.265/dist/sveltia-cms.js"></script>
+    <script>
+      // Adds three items under the collections in the sidebar. "Inbox" opens /admin/inbox.html (contact
+      // messages, product requests, physician referrals and device registrations, stored by the Cloudflare
+      // Worker in /site-worker) and shows how many are waiting. "Reviews" opens its comments and star ratings
+      // of products and blog posts (the Worker in /comments-worker) and shows how many comments wait for
+      // approval. "Settings" opens the settings of that page: the Telegram bot that announces each new item.
+      // The CMS has no setting for extra sidebar items, so this copies one of its own items to match the look.
+      (() => {
+        const COUNTS = {
+          inbox: { url: 'https://tadawi-site.miladsoft.workers.dev/admin/overview' },
+          reviews: { url: 'https://tadawi-comments-api.miladsoft.workers.dev/admin/overview', method: 'POST' },
+        };
+        // `icon` is a name of the icon font the CMS uses (Material Symbols)
+        const ITEMS = [
+          { key: 'inbox', label: 'Inbox', icon: 'inbox', page: '/admin/inbox.html', counted: 'inbox' },
+          { key: 'reviews', label: 'Reviews', icon: 'reviews', page: '/admin/inbox.html#comments', counted: 'reviews' },
+          { key: 'settings', label: 'Settings', icon: 'settings', page: '/admin/inbox.html#settings' },
+        ];
+        const waiting = {};
 
-			.noscript {
-				max-width: 36rem;
-				margin: 12vh auto;
-				padding: 1.25rem 1.5rem;
-				border-radius: 1rem;
-				background: rgba(255,255,255,.92);
-				box-shadow: 0 24px 80px rgba(15,23,42,.08);
-				line-height: 1.7;
-			}
+        function build(sample, { key, label, icon: name, page }) {
+          const open = (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            location.href = page;
+          };
+          const item = sample.cloneNode(true);
+          item.dataset.tadawiItem = key;
+          item.removeAttribute('id');
+          item.removeAttribute('aria-controls');
+          item.setAttribute('aria-selected', 'false');
+          item.classList.remove('selected', 'current', 'active');
+          item.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+          item.querySelectorAll('[aria-selected]').forEach((el) => el.setAttribute('aria-selected', 'false'));
+          item.querySelectorAll('[role="group"]').forEach((el) => el.remove());
 
-			body.auth {
-				display: grid;
-				place-items: center;
-				height: 100vh;
-				overflow: hidden;
-				margin: 0;
-				background: #f1f5fa;
-			}
-			body.auth::before,
-			body.auth::after {
-				content: "";
-				position: fixed;
-				pointer-events: none;
-				z-index: 0;
-				display: none;
-				border-radius: 999px;
-			}
-			body.auth::before {
-				width: 18rem; height: 18rem;
-				top: 5rem; left: -4rem;
-				background: rgba(14,165,233,.14);
-			}
-			body.auth::after {
-				width: 20rem; height: 20rem;
-				right: -5rem; bottom: 2rem;
-				background: rgba(20,184,166,.12);
-			}
+          const icon = item.querySelector('[class*="icon"]');
+          if (icon) icon.textContent = name;
 
-			body.auth [class*="exus10f5"] {
-				position: relative;
-				z-index: 1;
-				box-sizing: border-box;
-				width: min(34rem, calc(100vw - 2rem));
-				min-height: auto;
-				margin: 0 auto;
-				padding: clamp(2rem, 4vw, 3rem);
-				gap: 1.25rem;
-				align-items: stretch;
-				justify-content: center;
-				border: none;
-				background: transparent;
-				box-shadow: none;
-				backdrop-filter: none;
-			}
-			body.auth [class*="exus10f5"] > p {
-				margin: 0;
-				padding: .875rem 1rem;
-				border-radius: 1rem;
-				background: rgba(239,68,68,.08);
-				color: #991b1b;
-				font-size: .95rem;
-				line-height: 1.6;
-			}
+          // The label is the first piece of text that is neither the icon nor the count.
+          const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.nodeValue.trim() || node.parentElement.closest('[class*="icon"], .count')) continue;
+            node.nodeValue = label;
+            break;
+          }
 
-			body.auth [class*="exus10f3"],
-			body.auth [class*="exus10f2"] { display: none !important; }
+          for (const type of ['click', 'pointerdown', 'mousedown']) item.addEventListener(type, type === 'click' ? open : (e) => e.stopPropagation(), true);
+          item.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && open(e), true);
+          return item;
+        }
 
-			body.auth [class*="exus10f4"] {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				width: 100%;
-				margin: 0 0 .5rem;
-			}
-			body.auth [class*="exus10f4"] img {
-				display: block;
-				width: min(14rem, 72%);
-				height: auto;
-				max-height: 4rem;
-				object-fit: contain;
-				filter: drop-shadow(0 10px 18px rgba(15,23,42,.12));
-			}
+        function showCount(item, counted) {
+          const count = item.querySelector('.count');
+          if (!count) return;
+          const shown = counted ? waiting[counted] : null;
+          count.textContent = shown ? String(shown) : '';
+          count.setAttribute('aria-label', shown ? `(${shown} waiting)` : '');
+        }
 
-			body.auth [class*="exus10f1"] {
-				justify-content: center;
-				width: 100%;
-				min-height: 3.75rem;
-				padding: 0 1.4rem;
-				border: 0;
-				border-radius: 1rem;
-				background: #0f766e;
-				box-shadow: 0 18px 40px rgba(15,118,110,.28);
-				color: #f8fafc;
-				font-size: 1rem;
-				font-weight: 700;
-				letter-spacing: .01em;
-				-webkit-text-fill-color: #f8fafc;
-				text-fill-color: #f8fafc;
-				transition: transform 160ms, box-shadow 160ms, filter 160ms;
-			}
-			body.auth [class*="exus10f1"],
-			body.auth [class*="exus10f1"] * {
-				color: #f8fafc !important;
-				fill: currentColor;
-			}
-			body.auth [class*="exus10f1"]:hover {
-				transform: translateY(-1px);
-				box-shadow: 0 22px 48px rgba(15,118,110,.32);
-				filter: saturate(1.05);
-			}
-			body.auth [class*="exus10f1"]:disabled {
-				transform: none; box-shadow: none;
-				background: #64748b;
-				cursor: wait;
-			}
+        function inject() {
+          const sidebar = document.querySelector('nav.primary-sidebar');
+          if (!sidebar) return;
+          // One of the CMS's own items is the pattern; ours go after it, in order
+          const count = [...sidebar.querySelectorAll('.count')].filter((el) => !el.closest('[data-tadawi-item]')).at(-1);
+          const sample = count?.closest('[role="option"], [role="treeitem"]') ?? count?.closest('button');
+          let last = sample;
+          // A line of the CMS's own between the collections and these items, like the ones between collections
+          const line = sidebar.querySelector('[role="separator"]:not([data-tadawi-item])');
+          if (sample && line) {
+            let ours = sidebar.querySelector('[data-tadawi-item="line"]');
+            if (!ours) {
+              ours = line.cloneNode(true);
+              ours.dataset.tadawiItem = 'line';
+              sample.after(ours);
+            }
+            last = ours;
+          }
+          for (const entry of ITEMS) {
+            let item = sidebar.querySelector(`[data-tadawi-item="${entry.key}"]`);
+            if (!item) {
+              if (!last) return;
+              item = build(sample, entry);
+              last.after(item);
+            }
+            showCount(item, entry.counted);
+            last = item;
+          }
+        }
 
-			body.auth [class*="exus10f5"] a {
-				align-self: center;
-				margin-top: .25rem;
-				color: #475569;
-				font-size: .94rem;
-				font-weight: 600;
-				text-decoration: none;
-				transition: color 160ms;
-			}
-			body.auth [class*="exus10f5"] a:hover { color: #0f172a; }
+        async function refresh() {
+          let token;
+          try {
+            token = JSON.parse(localStorage.getItem('sveltia-cms.user') ?? '{}').token;
+          } catch {
+            return;
+          }
+          if (!token) return;
+          await Promise.all(
+            Object.entries(COUNTS).map(async ([key, { url, method = 'GET' }]) => {
+              try {
+                const response = await fetch(url, {
+                  method,
+                  headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+                  body: method === 'POST' ? '{}' : undefined,
+                });
+                if (response.ok) waiting[key] = (await response.json()).total;
+              } catch {
+                // The count is a convenience; the inbox page reports real errors.
+              }
+            }),
+          );
+          inject();
+        }
 
-			@media (max-width: 640px) {
-				body.auth [class*="exus10f5"] {
-					width: min(100vw - 1rem, 34rem);
-					margin: 0 auto;
-					padding: 1.25rem;
-				}
-			}
+        let queued = false;
+        new MutationObserver(() => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            inject();
+          });
+        }).observe(document.body, { childList: true, subtree: true });
 
-			/* The way to the inbox (public/admin/inbox.html): visitors' messages and requests, Telegram settings */
-			.inbox-link {
-				position: fixed;
-				inset-inline-end: 1.25rem;
-				bottom: 1.25rem;
-				z-index: 400;
-				display: inline-flex;
-				align-items: center;
-				gap: 0.5rem;
-				height: 2.75rem;
-				padding: 0 1.1rem;
-				border-radius: 999px;
-				background: #3651ab;
-				color: #fff;
-				font: 600 0.95rem/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-				text-decoration: none;
-				box-shadow: 0 8px 24px rgb(54 81 171 / 0.35);
-				transition: background 0.15s ease;
-			}
-			.inbox-link:hover { background: #2a4190; }
-			.inbox-link svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-			body.auth .inbox-link { display: none; }
-		</style><link rel="stylesheet" href="/_astro/_page_.BxkzioL_.css"><script type="module" src="/_astro/page.Z8IJTFqj.js"></script></head> <body data-site-href="/en/" data-cms-bundle-url="/_astro/decap-cms-app.BS8CYM9J.js" data-no-swup> <a href="/admin/inbox.html" class="inbox-link" title="Messages, product requests, referrals, device registrations and Telegram settings"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4M4 13l2.5-7h11L20 13v5H4z"></path></svg>
-Inbox
-</a> <noscript> <div class="noscript">JavaScript is required to load the CMS.</div> </noscript> <script type="module" src="/_astro/AdminShell.astro_astro_type_script_index_0_lang.BBkfdJbW.js"></script> </body> </html>
+        refresh();
+        setInterval(refresh, 120000);
+        window.addEventListener('focus', refresh);
+      })();
+    </script>
+  </body>
+</html>
